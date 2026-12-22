@@ -1,0 +1,152 @@
+/* =====================================================================
+   Mika Antić: tokeni (boje, tipografija, prostor, oblik, pokret)
+   Izvor boja: brend knjiga Logotip_MikaAntic.pdf + mockup početne strane.
+   Kontrast je izračunat (WCAG 2.x), tabela je u README.md i na kartici Boje.
+   ===================================================================== */
+
+:root{
+  color-scheme: light;
+
+  /* ---------- Brend: osnovne boje (logo) ---------- */
+  --teal:   #11A3AD;  /* primarna; za površine, oblike, veliki tekst. Tekst na beloj: --teal-ink */
+  --navy:   #095169;  /* mastilo: naslovi, tamni blokovi, primarno dugme */
+  --green:  #4CE085;  /* zastavica iz logotipa */
+  --yellow: #FFBF00;  /* podvlaka iz logotipa, CTA na tamnom, ofset senka */
+
+  /* ---------- Brend: proširene boje (bilbordi, završni slajd) ---------- */
+  --orange: #FF8400;
+  --lemon:  #FFD500;
+  --cyan:   #31C2CC;  /* svetla tirkizna */
+  --tmid:   #138B94;  /* srednja tirkizna */
+  --tdark:  #0A5D63;  /* tamna tirkizna */
+  --grass:  #3CBA6C;  /* trava zelena */
+  --deep:   #063F52;  /* duboka teget: utility traka */
+
+  /* ---------- Neutralne ---------- */
+  --text:  #163A47;
+  --muted: #4F6D78;
+  --rule:  #D5E1E4;   /* samo razdelnici; NE za ivice polja (2.66:1) */
+  --line:  #6A858F;   /* ivice polja i kontrola, 3.91:1 na beloj */
+  --mist:  #E9F7F8;
+  --paper: #FFFFFF;
+  --teal-ink: #00676F; /* tirkizni tekst i linkovi na beloj: 6.63:1 */
+  --on-dark: #FFFFFF;
+  --on-dark-soft: #CFE4E8; /* 6.65:1 na teget */
+
+  /* ---------- Skale 50-900 (OKLab, sidro = brend boja) ---------- */
+  --teal-50:#DFF8FA; --teal-100:#CEEFF2; --teal-200:#B1E1E5; --teal-300:#8CCED4; --teal-400:#60BAC1; --teal-500:#11A3AD; --teal-600:#00848E; --teal-700:#00676F; --teal-800:#004A53; --teal-900:#003037;
+  --navy-50:#E7F4FA; --navy-100:#D8E8EF; --navy-200:#C1D6DF; --navy-300:#A4BFCC; --navy-400:#87A8B7; --navy-500:#668EA0; --navy-600:#3D6F84; --navy-700:#095169; --navy-800:#00384D; --navy-900:#002032;
+  --green-50:#D5FEDF; --green-100:#BDF8CC; --green-200:#92EEAD; --green-300:#4CE085; --green-400:#35C972; --green-500:#13AF5D; --green-600:#008F43; --green-700:#00702A; --green-800:#005310; --green-900:#003700;
+  --yellow-50:#FFF7D9; --yellow-100:#FFECBB; --yellow-200:#FFD984; --yellow-300:#FFBF00; --yellow-400:#E6A900; --yellow-500:#C98F00; --yellow-600:#A77100; --yellow-700:#855400; --yellow-800:#653800; --yellow-900:#471D00;
+  --orange-50:#FFEBD4; --orange-100:#FFDDBD; --orange-200:#FFC597; --orange-300:#FFA763; --orange-400:#FF8400; --orange-500:#E16D00; --orange-600:#BC5100; --orange-700:#993600; --orange-800:#7A2E00; --orange-900:#4F1D00;
+  --lemon-50:#FFF4BD; --lemon-100:#FFE98E; --lemon-200:#FFD500; --lemon-300:#E9C000; --lemon-400:#D1AA00; --lemon-500:#B79200; --lemon-600:#977400; --lemon-700:#785700; --lemon-800:#5A3C00; --lemon-900:#3E2200;
+  --grass-50:#D4F6DC; --grass-100:#C0EDCB; --grass-200:#A0DFB1; --grass-300:#75CD8F; --grass-400:#3CBA6C; --grass-500:#23A258; --grass-600:#008440; --grass-700:#006728; --grass-800:#004B11; --grass-900:#003100;
+  --slate-50:#F4F9FA; --slate-100:#E9F7F8; --slate-200:#D5E1E4; --slate-300:#B4C7CD; --slate-400:#8AA3AB; --slate-500:#6A858F; --slate-600:#4F6D78; --slate-700:#3A5762; --slate-800:#163A47; --slate-900:#0E2830;
+
+  /* ---------- Semantika (odvojena od brend žute/narandžaste) ----------
+     Žuta i narandžasta su BREND boje i nikad same ne znače stanje.
+     Greška je cigla-crvena koja nije u brendu; upozorenje uvek ima ikonu i reč. */
+  --success:#1E6B3A; --success-bg:#E6FAEE; --success-line:#3CBA6C;
+  --error:#B3261E;   --error-bg:#FDECEA;   --error-line:#B3261E;
+  --warning:#6B4A00; --warning-bg:#FFF6DB; --warning-line:#C98F00;
+  --info:#00575E;    --info-bg:#E3F6F7;    --info-line:#11A3AD;
+  --todo:#6B5000;    --todo-bg:#FFF3CC;    /* oznake „potvrditi / dostaviti“ */
+
+  /* ---------- Potpis: kosa traka u 8 boja ---------- */
+  --stripe: linear-gradient(105deg,
+    var(--orange) 0 12.5%, var(--yellow) 12.5% 25%, var(--lemon) 25% 37.5%,
+    var(--green) 37.5% 50%, var(--grass) 50% 62.5%, var(--cyan) 62.5% 75%,
+    var(--teal) 75% 87.5%, var(--navy) 87.5%);
+  --shards: linear-gradient(118deg,
+    var(--orange) 0 14%, var(--yellow) 14% 27%, var(--lemon) 27% 38%, var(--green) 38% 52%,
+    var(--grass) 52% 62%, var(--cyan) 62% 75%, var(--teal) 75% 86%, var(--tmid) 86% 94%, var(--tdark) 94%);
+  --stripe-h-xs: 5px;  /* podvlaka zaglavlja */
+  --stripe-h-sm: 8px;  /* footer */
+  --stripe-h-md: 12px; /* pojas sekcije */
+
+  /* ---------- Tipografija ---------- */
+  --font-serif: "Alegreya", Georgia, "Times New Roman", serif;          /* naslovi (opcija A) */
+  --font-sans:  "Alegreya Sans", "Segoe UI", system-ui, sans-serif;     /* tekst (opcija A) */
+  --font-display-alt: "Exo 2", "Alegreya Sans", sans-serif;             /* opcija B, nije podrazumevana */
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-sans);
+
+  /* fluidna skala, 390px -> 1440px */
+  --fs-display: clamp(2.3rem, 1.6rem + 3vw, 4rem);     /* hero H1 */
+  --fs-h1: clamp(2.1rem, 1.6rem + 2.2vw, 3.3rem);
+  --fs-h2: clamp(1.7rem, 1.4rem + 1.4vw, 2.45rem);
+  --fs-h3: clamp(1.3rem, 1.2rem + .5vw, 1.65rem);
+  --fs-h4: 1.15rem;
+  --fs-lead: clamp(1.2rem, 1.1rem + .5vw, 1.45rem);
+  --fs-body: clamp(1.0625rem, 1rem + .25vw, 1.1875rem); /* 17px -> 19px */
+  --fs-small: .92rem;
+  --fs-xs: .82rem;  /* minimum, i to samo za oznake */
+  --lh-tight: 1.1; --lh-snug: 1.3; --lh-body: 1.6;
+  --measure: 40em;
+
+  /* ---------- Prostor (8pt) ---------- */
+  --s-0:0; --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px;
+  --s-7:40px; --s-8:48px; --s-9:64px; --s-10:80px; --s-11:96px; --s-12:120px;
+  --section-y: clamp(64px, 6vw + 40px, 120px);
+  --gutter: clamp(20px, 3.5vw, 60px);
+  --frame: min(1440px, 92vw);   /* okvir sadržaja, kao u mockupu */
+  --grid-gap: clamp(16px, 2.5vw, 32px);
+
+  /* ---------- Oblik ---------- */
+  --radius-0: 0;        /* kartice, foto, dugmad, polja: uglasto kao štit */
+  --radius-round: 50%;  /* samo brojevi koraka i avatari */
+  --skew: -28deg;       /* ugao zastavice */
+  --tilt-sm: 1.5deg; --tilt-md: 2.2deg;  /* blaga rotacija fotografija */
+  --shield-cut: 88%;    /* kosi donji rub štita */
+
+  /* ---------- Senke ---------- */
+  --shadow-brand: 7px 7px 0 var(--yellow);         /* ofset u boji: brend senka */
+  --shadow-brand-hover: 9px 9px 0 var(--orange);
+  --shadow-chip: 4px 4px 0 var(--cyan);
+  --shadow-soft: 0 10px 26px rgba(9,81,105,.18);   /* jedina meka senka: fotografije */
+  --shadow-card: 0 8px 22px rgba(9,81,105,.08);
+
+  /* ---------- Fokus ---------- */
+  --focus-ring: 3px solid var(--orange);
+  --focus-halo: 0 0 0 2px var(--paper), 0 0 0 4px var(--navy); /* teget halo daje 3:1 i na beloj */
+
+  /* ---------- Pokret: „pera i boje“ ---------- */
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-spring: cubic-bezier(.3,1.35,.5,1);
+  --dur-1: 150ms; --dur-2: 200ms; --dur-3: 300ms; --dur-4: 450ms;
+  --stagger: 60ms;
+
+  /* ---------- Raspored ---------- */
+  --bp-sm: 390px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1440px;
+  --tap: 44px;
+  --header-h: 86px; --header-h-sm: 68px;
+}
+
+/* ---------- Osnova ---------- */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:110px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text);background:var(--paper);overflow-x:clip;font-kerning:normal}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--font-heading);font-weight:500;color:var(--navy);line-height:var(--lh-tight);margin:0 0 .5em;text-wrap:balance}
+h1{font-size:var(--fs-h1)} h2{font-size:var(--fs-h2)} h3{font-size:var(--fs-h3)} h4{font-size:var(--fs-h4);font-weight:700}
+p{margin:0 0 1em;max-width:var(--measure);text-wrap:pretty}
+a{color:inherit}
+q{quotes:"„" "“" "‚" "‘"}
+:lang(sr-Latn) q, :lang(sr) q{quotes:"„" "“" "‚" "‘"}
+.tnum,time,table{font-variant-numeric:tabular-nums lining-nums}
+small{font-size:var(--fs-small)}
+:focus-visible{outline:var(--focus-ring);outline-offset:3px;box-shadow:var(--focus-halo)}
+::selection{background:var(--lemon);color:var(--deep)}
+.ma-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* tipografske uloge */
+.t-display{font-family:var(--font-heading);font-size:var(--fs-display);line-height:1.08;letter-spacing:-.01em;color:var(--navy)}
+.t-lead{font-family:var(--font-heading);font-size:var(--fs-lead);line-height:var(--lh-snug);color:var(--navy)}
+.t-label{font-family:var(--font-heading);font-style:italic;color:var(--muted);font-size:1.15rem}
+.t-meta{font-size:var(--fs-small);color:var(--muted)}
+.t-num{font-family:var(--font-heading);font-weight:700;color:var(--navy);font-variant-numeric:lining-nums tabular-nums}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+}

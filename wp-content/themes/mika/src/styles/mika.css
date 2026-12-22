@@ -1,0 +1,137 @@
+/* Kompozicije iz kita (kit-* postaje ma-*) i nužna prilagođavanja za HTML koji daje WordPress. Samo tokeni. */
+[hidden]{display:none!important}
+html:not(.js) .ma-js{display:none!important}
+.wp-block-template-part{display:contents}
+main:focus{outline:none;box-shadow:none}
+
+/* ---------- Kompozicije ---------- */
+.ma-mist{background:var(--mist)}
+.ma-pagehead{padding-top:34px}
+.ma-pagehead .ma-crumbs,.ma-article>.ma-crumbs{margin-bottom:22px}
+.ma-pagehead .t-lead{max-width:34em}
+.ma-about{display:grid;grid-template-columns:320px 1fr;gap:64px;align-items:center}
+.ma-about>.wp-block-group{padding-left:clamp(0px,5vw,90px)}
+.ma-about h3{font-size:1.35rem;margin:1rem 0 .3rem}
+.ma-logo{margin:0;display:grid;place-items:center}
+.ma-logo img{height:260px;width:auto}
+.ma-gapy{margin-block:2.2rem}
+.ma-top{margin-top:72px}
+.ma-after{margin-top:32px}
+.ma-lead{font-size:1.1rem}
+.ma-dark .ma-lead{color:var(--on-dark-soft)}
+.ma-lifehead,.ma-upishead{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.ma-lifehead{margin-bottom:1.2rem}
+.ma-lifehead h2{margin:0}
+.ma-upishead .ma-row{--gap:28px}
+#zivot-skole .ma-section{padding-top:20px}
+.ma-par{display:grid;grid-template-columns:1fr 2.3fr;gap:70px;align-items:center}
+.ma-proof{display:grid;grid-template-columns:1fr 1.25fr;gap:90px;align-items:center}
+.ma-visit{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:start}
+.ma-contact{font-style:normal;margin:1.6rem 0;line-height:1.9;color:#fff}
+.ma-contact a{color:#fff}
+.ma-maplink{margin-top:1.4rem}
+.ma-duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:start}
+.ma-narrow{max-width:860px}
+.ma-columns ul{columns:2;column-gap:60px;margin:0;padding-left:1.2rem}
+.ma-columns li{margin-bottom:.6rem;break-inside:avoid}
+.ma-columns li::marker{color:var(--yellow)}
+@media(max-width:1023px){
+  body{padding-bottom:68px}
+  .ma-about,.ma-par,.ma-proof,.ma-visit,.ma-duo{grid-template-columns:minmax(0,1fr);gap:44px}
+  .ma-about>.wp-block-group{padding-left:0}
+  .ma-logo{justify-items:start}.ma-logo img{height:180px}
+}
+@media(max-width:560px){.ma-columns ul{columns:1}}
+
+/* ---------- Naslovi i liste ---------- */
+.ma-h3{font-size:1.25rem}
+.ma-h4{font:700 var(--fs-h4)/1.3 var(--font-body);color:var(--navy);margin:0 0 1rem}
+.ma-list0{list-style:none;margin:0;padding:0}
+.ma-footer__h{font:700 var(--fs-h4)/1.2 var(--font-heading);color:var(--navy);margin-bottom:.7rem}
+.ma-form h3,.ma-form h4{color:var(--navy)}
+
+/* ---------- Meni ---------- */
+.ma-nav__item{display:flex;align-items:center}
+.ma-nav__toggle{display:inline-grid;place-items:center;width:28px;height:var(--tap);padding:0;border:0;background:none;color:var(--navy);cursor:pointer}
+.ma-nav__toggle svg{transition:transform var(--dur-2)}
+.ma-nav__toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.ma-nav__item .ma-drop{display:none}
+.ma-nav__item:hover .ma-drop,.ma-nav__toggle[aria-expanded=true]+.ma-drop{display:block}
+.ma-nav__item.is-shut .ma-drop{display:none}
+.ma-drop::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+
+/* ---------- Dijalozi ---------- */
+dialog.ma-drawer,dialog.ma-modal,dialog.ma-lightbox{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:var(--text)}
+dialog.ma-drawer{padding:0}
+dialog.ma-lightbox{padding:0;color:#fff}
+dialog:not([open]){display:none!important}
+dialog::backdrop{background:transparent}
+html:has(dialog[open]){overflow:hidden}
+
+/* ---------- Kartice, tabele, kalendar ---------- */
+.ma-docs{--min:160px;gap:28px}
+div.ma-doc:hover .ma-doc__thumb{transform:rotate(var(--r))}
+div.ma-doc:hover b,div.ma-docrow:hover b{text-decoration:none}
+.ma-doc__thumb .ma-ph b{font-size:.95rem}
+.ma-albums{gap:48px 40px}
+.ma-albums .ma-card__body{padding-top:1.4rem}
+.ma-zoom{display:block;text-decoration:none;cursor:zoom-in}
+.ma-pager{margin-top:40px}
+.ma-chip[aria-current]{background:var(--navy);color:#fff}
+.ma-event h3 a{color:inherit;text-decoration-color:var(--yellow);text-underline-offset:4px}
+.ma-keys{--gap:1.4rem;margin-bottom:1.6rem;font-size:var(--fs-small)}
+.ma-key::before{content:"";display:inline-block;width:12px;height:12px;margin-right:.5rem;background:var(--k);transform:skewX(var(--skew))}
+.ma-key--raspust{--k:var(--green)}.ma-key--dogadjaj{--k:var(--yellow)}.ma-key--ispit{--k:var(--orange)}.ma-key--nenastavni{--k:var(--cyan)}
+.ma-cal--grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:2.4rem 3rem;margin-bottom:1.6rem}
+.ma-table caption{text-align:left;padding-bottom:.6rem}
+.ma-tabs{margin-bottom:1.4rem}
+.ma-day+.t-meta,.ma-day{margin-bottom:1rem}
+
+/* ---------- Članak i profil ---------- */
+.ma-article .ma-cta{margin:2.4rem 0 1rem}
+.ma-article .ma-cta h2{margin-top:0}
+.ma-article a:not([class]),.ma-sec p a:not([class]){color:var(--teal-ink);font-weight:600}
+.ma-dark p a:not([class]){color:#fff}
+.ma-article .ma-alert p{margin:0}
+.ma-profile{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start}
+@media(max-width:640px){.ma-profile{grid-template-columns:1fr}.ma-profile__img{max-width:240px}}
+.ma-results{list-style:none;margin:2rem 0;padding:0}
+.ma-results li{padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.ma-searchform{display:flex;gap:24px;align-items:end;max-width:640px;flex-wrap:wrap}
+.ma-searchform .ma-field{flex:1;margin:0;min-width:220px}
+
+/* ---------- Forme i podsetnik ---------- */
+.ma-plain{border:0;margin:0;padding:0}
+.ma-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ma-formsum{margin-bottom:1.4rem}
+.ma-formsum ul{margin:.4rem 0 0;padding-left:1.1rem}
+.ma-wsteps{margin-bottom:1.6rem;--gap:8px}
+.ma-branches{margin-bottom:1.4rem}
+.ma-badge.is-on{--bg:var(--navy);--fg:#fff}
+.ma-quiz__step+.ma-quiz__step{margin-top:2rem}
+.js .ma-quiz__step+.ma-quiz__step{margin-top:0}
+.ma-quiz__step fieldset+fieldset{margin-top:1.4rem}
+.ma-quiz legend{font-size:1.2rem;margin-bottom:.4rem}
+.ma-quiz__err{color:var(--error);font-weight:600}
+.ma-result__area+.ma-result__area{margin-top:.8rem}
+.ma-result__area ul{margin:.3rem 0 0;padding-left:1.1rem}
+
+/* ---------- Core blokovi ---------- */
+.wp-block-button__link{background:var(--navy);color:#fff;border-radius:0;box-shadow:var(--shadow-brand);font-weight:700}
+
+/* ---------- Ispravke nađene pri proveri prikaza ---------- */
+.ma-sectionnav ul.ma-wrap{padding-inline:var(--gutter)}
+.ma-video__frame .ma-ph,.ma-video__frame .ma-ph b{color:#fff}
+.ma-video__frame .ma-ph>div{position:relative;z-index:1}
+@media(max-width:560px){.ma-brand{gap:.6rem}.ma-brand span{display:block;line-height:1.15;margin-top:3px}}
+.ma-sectionnav li{flex:none}
+.ma-ach li{grid-template-columns:7rem 1fr}
+@media(max-width:560px){.ma-docs{--min:130px;gap:28px 24px}}
+.ma-videos{gap:48px 44px}
+.ma-burger{text-decoration:none}
+
+/* Tablet: bez usamljene poslednje kartice u redu */
+@media(min-width:641px) and (max-width:1023px){
+  .ma-form .ma-seg__opts,.ma-videos,.ma-cols:has(>.ma-stat:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ma-docs:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
