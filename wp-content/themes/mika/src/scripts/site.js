@@ -9,6 +9,29 @@
 	};
 	const calm = matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
+	/* Jezik: na engleskim stranama poruke iz skripte idu na engleskom */
+	const EN = /^en\b/.test( document.documentElement.lang );
+	const D = {
+		Prethodna: 'Previous', 'Sledeća': 'Next', Zatvorite: 'Close', 'Uvećana fotografija': 'Enlarged photo',
+		'Pustite video': 'Play video', 'Pauzirajte video': 'Pause video',
+		'Pogledajte podsetnik': 'See the checklist', Dalje: 'Next',
+		' (posmatrajte ovih dana)': ' (watch for this over the next few days)', ' (vežbajte kroz igru)': ' (practise through play)',
+		'Uglavnom da, u svim stavkama.': 'Mostly yes, in every item.', 'Odgovorite na sve stavke u ovoj oblasti.': 'Please answer every item in this area.',
+		'Sačuvajte izbor': 'Save my choice',
+		'Prikaži još {n}': 'Show {n} more', 'Prikaži manje': 'Show less', 'Prethodne kartice': 'Previous cards', 'Sledeće kartice': 'Next cards',
+		'Upišite ime i prezime.': 'Please enter your full name.',
+		'Upišite broj telefona ili ispravnu adresu e-pošte.': 'Please enter a phone number or a valid email address.',
+		'Izaberite radni dan posle današnjeg.': 'Please choose a weekday after today.',
+		'Izaberite razred.': 'Please choose a grade.', 'Izaberite vrstu posete.': 'Please choose the type of visit.',
+		'Izaberite deo dana.': 'Please choose a time of day.', 'Upišite poruku.': 'Please write a message.',
+		'Izaberite poziciju.': 'Please choose a position.',
+		'Potrebna je Vaša saglasnost da bismo Vam odgovorili.': 'We need your consent in order to reply to you.',
+		'Zakažite posetu': 'Book a visit', 'Pošaljite poruku': 'Send message',
+		'Slanje nije uspelo. Pokušajte ponovo.': 'Sending failed. Please try again.',
+		'Slanje nije uspelo. Proverite vezu i pokušajte ponovo ili nas pozovite.': 'Sending failed. Please check your connection and try again, or give us a call.',
+	};
+	const T = ( s ) => ( EN && D[ s ] ) || s;
+
 	/* Animacije pri ulasku u ekran */
 	const io = new IntersectionObserver( ( list ) => list.forEach( ( e ) => {
 		if ( e.isIntersecting ) {
@@ -80,9 +103,9 @@
 			cap.textContent = ( items[ at ].dataset.zoom ? items[ at ].dataset.zoom + ' · ' : '' ) + ( at + 1 ) + ' / ' + items.length;
 		};
 		const nav = el( 'div', { className: 'ma-lightbox__nav' } );
-		if ( items.length > 1 ) nav.append( btn( 'Prethodna', '←', () => show( at - 1 ) ), btn( 'Sledeća', '→', () => show( at + 1 ) ) );
-		const box = el( 'dialog', { className: 'ma-lightbox' }, el( 'div', { className: 'ma-lightbox__bar' }, cap, btn( 'Zatvorite', '×', () => box.close() ) ), el( 'div', { className: 'ma-lightbox__stage' }, img ), nav );
-		box.setAttribute( 'aria-label', 'Uvećana fotografija' );
+		if ( items.length > 1 ) nav.append( btn( T( 'Prethodna' ), '←', () => show( at - 1 ) ), btn( T( 'Sledeća' ), '→', () => show( at + 1 ) ) );
+		const box = el( 'dialog', { className: 'ma-lightbox' }, el( 'div', { className: 'ma-lightbox__bar' }, cap, btn( T( 'Zatvorite' ), '×', () => box.close() ) ), el( 'div', { className: 'ma-lightbox__stage' }, img ), nav );
+		box.setAttribute( 'aria-label', T( 'Uvećana fotografija' ) );
 		box.addEventListener( 'keydown', ( e ) => {
 			if ( e.key === 'ArrowLeft' ) show( at - 1 );
 			if ( e.key === 'ArrowRight' ) show( at + 1 );
@@ -99,7 +122,7 @@
 	const vid = $( '[data-hero-video]' );
 	const vbtn = $( '[data-hero-toggle]' );
 	if ( vid && vbtn ) {
-		const label = () => vbtn.setAttribute( 'aria-label', vid.paused ? 'Pustite video' : 'Pauzirajte video' );
+		const label = () => vbtn.setAttribute( 'aria-label', vid.paused ? T( 'Pustite video' ) : T( 'Pauzirajte video' ) );
 		vbtn.addEventListener( 'click', () => ( vid.paused ? vid.play() : vid.pause() ) );
 		vid.addEventListener( 'play', label );
 		vid.addEventListener( 'pause', label );
@@ -107,7 +130,7 @@
 	}
 
 	/* Sekcije po razredu i jeziku */
-	const plural = ( n ) => ( n % 10 === 1 && n % 100 !== 11 ? 'sekcija' : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? 'sekcije' : 'sekcija' );
+	const plural = ( n ) => EN ? ( n === 1 ? 'club' : 'clubs' ) : ( n % 10 === 1 && n % 100 !== 11 ? 'sekcija' : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? 'sekcije' : 'sekcija' );
 	$$( '[data-clubs]' ).forEach( ( root ) => {
 		const pick = { grade: '', lang: '' };
 		const run = () => {
@@ -140,6 +163,7 @@
 		const btns = tabs.map( ( t, i ) => {
 			const b = el( 'button', { type: 'button', className: 'ma-chip', textContent: t.dataset.tab, onclick: () => pick( i ) } );
 			if ( root.dataset.tabs === 'Razred' ) b.setAttribute( 'aria-label', t.dataset.tab + ' razred' );
+			if ( root.dataset.tabs === 'Grade' ) b.setAttribute( 'aria-label', 'Grade ' + t.dataset.tab );
 			return b;
 		} );
 		const pick = ( n ) => tabs.forEach( ( t, i ) => {
@@ -149,6 +173,73 @@
 		row.append( ...btns );
 		root.prepend( row );
 		pick( 0 );
+	} );
+
+	/* Duže liste: prvih N stavki, ostatak na dugme. Bez JS-a vidi se sve. */
+	const small = matchMedia( '(max-width:719px)' );
+	$$( '[data-more]' ).forEach( ( root ) => {
+		const items = root.matches( 'table' ) ? $$( ':scope > tbody > tr', root ) : [ ...root.children ];
+		const limit = () => Number( ( small.matches && root.dataset.moreSm ) || root.dataset.more );
+		if ( items.length <= limit() + 1 ) return;
+		let open = false;
+		const btn = el( 'button', { type: 'button', className: 'ma-more' } );
+		const sync = () => {
+			const n = limit();
+			const rest = items.length - n;
+			items.forEach( ( it, i ) => ( it.hidden = ! open && i >= n ) );
+			root.classList.toggle( 'is-clipped', ! open );
+			btn.setAttribute( 'aria-expanded', String( open ) );
+			btn.textContent = open ? T( 'Prikaži manje' ) : T( 'Prikaži još {n}' ).replace( '{n}', rest );
+		};
+		btn.onclick = () => {
+			open = ! open;
+			sync();
+			if ( open ) items[ limit() ].querySelector( 'a,button,[tabindex]' )?.focus( { preventScroll: true } );
+			else if ( root.getBoundingClientRect().top < 0 ) root.scrollIntoView( { behavior: calm ? 'auto' : 'smooth', block: 'start' } );
+		};
+		small.addEventListener( 'change', sync );
+		root.after( el( 'div', { className: 'ma-more-row' }, btn ) );
+		sync();
+	} );
+
+	/* Kartice u vodoravnom nizu sa strelicama. Bez JS-a ostaje mreža. */
+	$$( '[data-slider]' ).forEach( ( track ) => {
+		const cards = [ ...track.children ];
+		if ( cards.length < 2 ) return;
+		track.classList.add( 'ma-slider' );
+		track.tabIndex = 0;
+		track.setAttribute( 'role', 'region' );
+		track.setAttribute( 'aria-label', track.dataset.slider );
+		const arrow = ( dir ) => el( 'button', {
+			type: 'button', className: 'ma-slider__btn', innerHTML: dir < 0 ? '&larr;' : '&rarr;',
+			onclick: () => track.scrollBy( { left: dir * track.clientWidth * 0.9, behavior: calm ? 'auto' : 'smooth' } ),
+		} );
+		const prev = arrow( -1 ), next = arrow( 1 );
+		prev.setAttribute( 'aria-label', T( 'Prethodne kartice' ) );
+		next.setAttribute( 'aria-label', T( 'Sledeće kartice' ) );
+		const count = el( 'span', { className: 'ma-slider__count' } );
+		count.setAttribute( 'aria-live', 'polite' );
+		const bar = el( 'div', { className: 'ma-slider__bar' }, count, prev, next );
+		const sync = () => {
+			const max = track.scrollWidth - track.clientWidth - 2;
+			prev.disabled = track.scrollLeft <= 2;
+			next.disabled = track.scrollLeft >= max;
+			bar.hidden = max <= 0;
+			const box = track.getBoundingClientRect();
+			const seen = cards.filter( ( c ) => {
+				const r = c.getBoundingClientRect();
+				return r.left >= box.left - 4 && r.right <= box.right + 4;
+			} ).map( ( c ) => cards.indexOf( c ) + 1 );
+			count.textContent = seen.length ? ( seen.length > 1 ? seen[ 0 ] + '–' + seen.at( -1 ) : seen[ 0 ] ) + ' / ' + cards.length : '';
+		};
+		let raf = 0;
+		track.addEventListener( 'scroll', () => {
+			cancelAnimationFrame( raf );
+			raf = requestAnimationFrame( sync );
+		}, { passive: true } );
+		addEventListener( 'resize', sync );
+		track.before( bar );
+		sync();
 	} );
 
 	/* Podsetnik o spremnosti: odgovori ostaju na ekranu */
@@ -163,7 +254,7 @@
 			q( 'nav' ).hidden = n < 0 || n >= steps.length;
 			q( 'result' ).hidden = n < steps.length;
 			q( 'error' ).textContent = '';
-			q( 'next' ).textContent = n === steps.length - 1 ? 'Pogledajte podsetnik' : 'Dalje';
+			q( 'next' ).textContent = n === steps.length - 1 ? T( 'Pogledajte podsetnik' ) : T( 'Dalje' );
 			if ( focus ) ( n < 0 ? q( 'start' ) : n < steps.length ? $( '.ma-quiz__area', steps[ n ] ) : q( 'result' ) ).focus();
 		};
 		const result = () => {
@@ -173,7 +264,7 @@
 				const todo = $$( 'fieldset', s ).filter( ( f ) => $( 'input:checked', f ).value !== 'da' );
 				const a = el( 'div', { className: 'ma-result__area' }, el( 'h4', { textContent: s.dataset.area } ) );
 				a.style.setProperty( '--c', s.dataset.c );
-				a.append( todo.length ? el( 'ul', {}, ...todo.map( ( f ) => el( 'li', { textContent: $( 'legend', f ).textContent + ( $( 'input:checked', f ).value === 'neznam' ? ' (posmatrajte ovih dana)' : ' (vežbajte kroz igru)' ) } ) ) ) : el( 'span', { textContent: 'Uglavnom da, u svim stavkama.' } ) );
+				a.append( todo.length ? el( 'ul', {}, ...todo.map( ( f ) => el( 'li', { textContent: $( 'legend', f ).textContent + ( $( 'input:checked', f ).value === 'neznam' ? T( ' (posmatrajte ovih dana)' ) : T( ' (vežbajte kroz igru)' ) ) } ) ) ) : el( 'span', { textContent: T( 'Uglavnom da, u svim stavkama.' ) } ) );
 				box.append( a );
 			} );
 		};
@@ -181,7 +272,7 @@
 		q( 'back' ).addEventListener( 'click', () => show( at - 1 ) );
 		q( 'next' ).addEventListener( 'click', () => {
 			if ( $$( 'fieldset', steps[ at ] ).some( ( f ) => ! $( 'input:checked', f ) ) ) {
-				q( 'error' ).textContent = 'Odgovorite na sve stavke u ovoj oblasti.';
+				q( 'error' ).textContent = T( 'Odgovorite na sve stavke u ovoj oblasti.' );
 				return;
 			}
 			if ( at === steps.length - 1 ) result();
@@ -232,7 +323,7 @@
 			if ( b.dataset.c !== 'prefs' ) save( b.dataset.c );
 			else if ( prefs.hidden ) {
 				prefs.hidden = false;
-				b.textContent = 'Sačuvajte izbor';
+				b.textContent = T( 'Sačuvajte izbor' );
 			} else save( box.checked ? 'yes' : 'no' );
 		} );
 		$$( '[data-cookie-open]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
@@ -247,18 +338,18 @@
 
 	/* Forme */
 	const rules = {
-		ime: ( v ) => ( v.trim().length < 3 ? 'Upišite ime i prezime.' : '' ),
+		ime: ( v ) => ( v.trim().length < 3 ? T( 'Upišite ime i prezime.' ) : '' ),
 		kontakt: ( v ) => {
 			const digits = v.replace( /\D/g, '' ).length;
-			return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test( v.trim() ) || ( /^[+\d\s()/.-]+$/.test( v ) && digits >= 8 && digits <= 15 ) ? '' : 'Upišite broj telefona ili ispravnu adresu e-pošte.';
+			return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test( v.trim() ) || ( /^[+\d\s()/.-]+$/.test( v ) && digits >= 8 && digits <= 15 ) ? '' : T( 'Upišite broj telefona ili ispravnu adresu e-pošte.' );
 		},
-		datum: ( v ) => ( v && [ 0, 6 ].includes( new Date( v + 'T12:00' ).getDay() ) ? 'Izaberite radni dan posle današnjeg.' : '' ),
-		interes: ( v ) => ( v ? '' : 'Izaberite razred.' ),
-		vrsta: ( v ) => ( v ? '' : 'Izaberite vrstu posete.' ),
-		deo_dana: ( v, b ) => ( v || b !== 'poseta' ? '' : 'Izaberite deo dana.' ),
-		poruka: ( v, b ) => ( b === 'opste' && v.trim().length < 3 ? 'Upišite poruku.' : '' ),
-		pozicija: ( v ) => ( v ? '' : 'Izaberite poziciju.' ),
-		saglasnost: ( v ) => ( v ? '' : 'Potrebna je Vaša saglasnost da bismo Vam odgovorili.' ),
+		datum: ( v ) => ( v && [ 0, 6 ].includes( new Date( v + 'T12:00' ).getDay() ) ? T( 'Izaberite radni dan posle današnjeg.' ) : '' ),
+		interes: ( v ) => ( v ? '' : T( 'Izaberite razred.' ) ),
+		vrsta: ( v ) => ( v ? '' : T( 'Izaberite vrstu posete.' ) ),
+		deo_dana: ( v, b ) => ( v || b !== 'poseta' ? '' : T( 'Izaberite deo dana.' ) ),
+		poruka: ( v, b ) => ( b === 'opste' && v.trim().length < 3 ? T( 'Upišite poruku.' ) : '' ),
+		pozicija: ( v ) => ( v ? '' : T( 'Izaberite poziciju.' ) ),
+		saglasnost: ( v ) => ( v ? '' : T( 'Potrebna je Vaša saglasnost da bismo Vam odgovorili.' ) ),
 	};
 	$$( 'form[data-lead]' ).forEach( ( form ) => {
 		const branch = $( '[data-branch]', form );
@@ -302,7 +393,7 @@
 			} );
 			const opt = $( 'label[for=f-poruka] .ma-field__opt', form );
 			if ( opt ) opt.hidden = b === 'opste';
-			$( '[data-label]', form ).textContent = b === 'poseta' ? 'Zakažite posetu' : 'Pošaljite poruku';
+			$( '[data-label]', form ).textContent = b === 'poseta' ? T( 'Zakažite posetu' ) : T( 'Pošaljite poruku' );
 		};
 		const go = ( n, focus = true ) => {
 			step = n;
@@ -370,12 +461,12 @@
 					return;
 				}
 				Object.entries( res.errors || {} ).forEach( ( [ k, v ] ) => setError( k, v ) );
-				say( res.message || 'Slanje nije uspelo. Pokušajte ponovo.' );
+				say( res.message || T( 'Slanje nije uspelo. Pokušajte ponovo.' ) );
 				const at = steps.findIndex( ( s ) => $( '[aria-invalid=true]', s ) );
 				if ( at >= 0 ) go( at, false );
 				focusFirst();
 			} catch {
-				say( 'Slanje nije uspelo. Proverite vezu i pokušajte ponovo ili nas pozovite.' );
+				say( T( 'Slanje nije uspelo. Proverite vezu i pokušajte ponovo ili nas pozovite.' ) );
 			}
 			submit.disabled = false;
 		} );
