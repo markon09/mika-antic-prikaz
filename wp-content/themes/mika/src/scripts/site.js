@@ -17,7 +17,7 @@
 		danas: 'today', sutra: 'tomorrow', 'za ': 'in ', 'do ': 'until ', 'Prikaži u kalendaru: ': 'Show in calendar: ', dan: 'day', 'nastavni dan': 'teaching day',
 		'Sakrijte održane provere': 'Hide past tests', 'Prikažite održane provere': 'Show past tests', 'U ovom rasporedu nema više predstojećih provera.': 'There are no more upcoming tests in this schedule.',
 		'Raspored za drugo polugodište biće ovde čim bude potvrđen.': 'The schedule for the second term will be here as soon as it is confirmed.',
-		'Danas: ': 'Today: ', Sutra: 'Tomorrow', 'Dodaj u moj kalendar': 'Add to my calendar', 'Google kalendar': 'Google Calendar', 'Apple kalendar': 'Apple Calendar',
+		'Danas: ': 'Today: ', Sutra: 'Tomorrow', 'Dodaj u moj kalendar': 'Add to my calendar', 'Google kalendar': 'Google Calendar', 'Poništi filter': 'Clear filter', 'Nema rezultata': 'No results', 'Upišite ime ili predmet': 'Type a name or subject', 'Apple kalendar': 'Apple Calendar',
 		Prethodna: 'Previous', 'Sledeća': 'Next', Zatvorite: 'Close', 'Uvećana fotografija': 'Enlarged photo',
 		'Pustite video': 'Play video', 'Pauzirajte video': 'Pause video',
 		'Pogledajte podsetnik': 'See the checklist', Dalje: 'Next',
@@ -552,6 +552,125 @@
 		sync();
 	} );
 
+	/* Padajuća lista u kojoj može i da se kuca. Izvor i vrednost ostaju u <select>. */
+	const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's' };
+	const plain = ( s ) => s.toLowerCase().replace( /[а-џ]/g, ( c ) => CYR[ c ] || c ).replace( /đ/g, 'dj' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
+	const matches = ( text, query ) => plain( query ).split( /\s+/ ).every( ( w ) => plain( text ).includes( w ) );
+	const combo = ( sel ) => {
+		sel.value = '';
+		const id = sel.id + '-k';
+		const list = attrs( el( 'ul', { className: 'ma-combo__list', id: id + '-l', hidden: true } ), { role: 'listbox', 'aria-label': sel.labels[ 0 ].textContent } );
+		const input = attrs( el( 'input', { type: 'text', id, className: 'ma-input ma-combo__input', placeholder: T( 'Upišite ime ili predmet' ), autocomplete: 'off', spellcheck: false } ), { role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': list.id } );
+		const none = el( 'li', { className: 'ma-combo__none', textContent: T( 'Nema rezultata' ), hidden: true } );
+		const clear = el( 'button', { type: 'button', className: 'ma-club-reset', textContent: T( 'Poništi filter' ), hidden: true, onclick: () => {
+			choose( '' );
+			input.focus();
+			show( false );
+		} } );
+		const items = [ ...sel.options ].map( ( o, i ) => {
+			const li = attrs( el( 'li', { id: id + '-' + i, textContent: o.textContent } ), { role: 'option', 'aria-selected': 'false' } );
+			li.onclick = () => {
+				choose( o.value );
+				show( false );
+			};
+			return li;
+		} );
+		let at = -1;
+		const open = () => ! list.hidden;
+		const seen = () => items.filter( ( li ) => ! li.hidden );
+		const mark = ( n ) => {
+			at = n;
+			items.forEach( ( li ) => li.classList.remove( 'is-on' ) );
+			const li = seen()[ n ];
+			if ( li ) {
+				li.classList.add( 'is-on' );
+				li.scrollIntoView( { block: 'nearest' } );
+				input.setAttribute( 'aria-activedescendant', li.id );
+			} else input.removeAttribute( 'aria-activedescendant' );
+		};
+		const show = ( on ) => {
+			list.hidden = ! on;
+			input.setAttribute( 'aria-expanded', String( on ) );
+			if ( ! on ) mark( -1 );
+		};
+		const filter = ( q ) => {
+			items.forEach( ( li, i ) => ( li.hidden = Boolean( q ) && ( i === 0 || ! matches( li.textContent, q ) ) ) );
+			none.hidden = seen().length > 0;
+		};
+		const sync = () => {
+			input.value = sel.value ? sel.selectedOptions[ 0 ].textContent : '';
+			items.forEach( ( li, i ) => li.setAttribute( 'aria-selected', String( i === sel.selectedIndex ) ) );
+			clear.hidden = ! sel.value;
+			filter( '' );
+		};
+		const choose = ( value ) => {
+			sel.value = value;
+			sync();
+			sel.dispatchEvent( new Event( 'change' ) );
+		};
+		input.addEventListener( 'click', () => {
+			filter( sel.value ? '' : input.value.trim() );
+			show( true );
+			if ( sel.value ) input.select();
+		} );
+		input.addEventListener( 'input', () => {
+			const q = input.value.trim();
+			if ( sel.value ) {
+				sel.value = '';
+				sel.dispatchEvent( new Event( 'change' ) );
+			}
+			clear.hidden = ! q;
+			filter( q );
+			show( true );
+			sel.dispatchEvent( new CustomEvent( 'mika:query', { detail: q } ) );
+		} );
+		input.addEventListener( 'keydown', ( e ) => {
+			const n = seen().length;
+			if ( e.key === 'ArrowDown' || e.key === 'ArrowUp' ) {
+				e.preventDefault();
+				if ( ! open() ) show( true );
+				if ( n ) mark( e.key === 'ArrowDown' ? ( at + 1 ) % n : ( at < 1 ? n : at ) - 1 );
+			} else if ( e.key === 'Enter' ) {
+				e.preventDefault();
+				const li = seen()[ at ] || ( input.value.trim() && n === 1 && seen()[ 0 ] );
+				if ( li ) li.click();
+				else show( false );
+			} else if ( e.key === 'Escape' && open() ) {
+				e.preventDefault();
+				show( false );
+			}
+		} );
+		// Dodir na stavku ne sme da skine fokus pre klika.
+		list.addEventListener( 'mousedown', ( e ) => e.preventDefault() );
+		input.addEventListener( 'blur', () => {
+			const q = input.value.trim();
+			if ( open() && q && ! sel.value && seen().length === 1 ) choose( sel.options[ items.indexOf( seen()[ 0 ] ) ].value );
+			else if ( ! ( 'tim' in sel.dataset ) || ! q ) sync();
+			show( false );
+		} );
+		sel.addEventListener( 'mika:sync', sync );
+		sel.labels[ 0 ].htmlFor = id;
+		list.append( ...items, none );
+		sel.hidden = true;
+		sel.after( el( 'div', { className: 'ma-combo' }, input, list ), clear );
+	};
+	$$( '[data-nastavnik],[data-tim]' ).forEach( combo );
+
+	/* Naš tim: kartice prate izbor ili upisani tekst */
+	$$( '[data-tim]' ).forEach( ( sel ) => {
+		const cards = $$( '.ma-team .ma-teacher' );
+		const status = attrs( el( 'p', { className: 't-meta' } ), { role: 'status' } );
+		sel.parentElement.append( status );
+		const run = ( ok ) => {
+			cards.forEach( ( c ) => ( c.hidden = ! ok( c ) ) );
+			const n = cards.filter( ( c ) => ! c.hidden ).length;
+			status.textContent = n === cards.length ? '' : n ? ( EN ? n + ( n === 1 ? ' person' : ' people' ) : count( n, 'osoba', 'osobe', 'osoba' ) ) : T( 'Nema rezultata' );
+		};
+		const text = ( c ) => $( 'h3', c ).textContent + ' ' + $( '.ma-teacher__role', c ).textContent;
+		sel.addEventListener( 'change', () => run( ( c ) => ! sel.value || $( 'h3', c ).textContent === sel.value ) );
+		sel.addEventListener( 'mika:query', ( e ) => run( ( c ) => matches( text( c ), e.detail ) ) );
+	} );
+
 	/* Termini saradnje: jedan nastavnik, u svim ciklusima u kojima predaje */
 	$$( '[data-nastavnik]' ).forEach( ( sel ) => {
 		const root = $( '[data-cycles]' );
@@ -581,6 +700,7 @@
 		root.addEventListener( 'mika:tab', ( e ) => {
 			if ( ! sel.value || has( tabs[ e.detail ] ) ) return;
 			sel.value = '';
+			sel.dispatchEvent( new CustomEvent( 'mika:sync' ) );
 			run();
 		} );
 	} );
