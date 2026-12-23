@@ -472,6 +472,9 @@ select.ma-input{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns=
 .ma-life .ma-ach li:last-child{border-bottom:0}
 .ma-program{display:flex;flex-direction:column;gap:.55rem;padding:1.3rem 1.4rem 1.45rem;background:#fff;border:2px solid var(--navy);box-shadow:6px 6px 0 var(--c,var(--yellow))}
 .ma-program__tag{align-self:flex-start;padding:.22rem .6rem;background:var(--c,var(--yellow));color:var(--navy);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ma-program--cyan{--c:var(--cyan)}
+.ma-program--yellow{--c:var(--yellow)}
+.ma-programs{--gap:28px}
 .ma-program h3{margin:0;font-size:1.4rem}
 .ma-program h3 a{color:inherit;text-decoration:none}
 .ma-program h3 a:hover{text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:4px}
@@ -484,18 +487,18 @@ select.ma-input{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns=
 html[lang=en] .ma-event__date small{text-transform:none}
 
 /* O školi: isti, manji vertikalni razmak za sve sekcije */
-.page-id-5 main .ma-section{padding-block:clamp(44px,2.4vw + 30px,68px)}
-.page-id-5 #misija .ma-duo{align-items:center}
-.page-id-5 #misija .ma-photo{max-width:460px;justify-self:end;width:100%}
-.page-id-5 #zivot-skole .ma-lead-sm{margin-bottom:1.4rem}
+.str-o-skoli main .ma-section{padding-block:clamp(44px,2.4vw + 30px,68px)}
+.str-o-skoli #misija .ma-duo{align-items:center}
+.str-o-skoli #misija .ma-photo{max-width:460px;justify-self:end;width:100%}
+.str-o-skoli #zivot-skole .ma-lead-sm{margin-bottom:1.4rem}
 
 /* O školi, Mikin tim: brojke kao uredna mreža 2x2 uz listu vrednosti */
-.page-id-5 #mikin-tim .ma-duo{align-items:center}
-.page-id-5 #mikin-tim .ma-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.page-id-5 #mikin-tim .ma-stat{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.25rem 1.3rem;background:var(--mist);border-top-width:6px}
-.page-id-5 #mikin-tim .ma-stat span{font-size:.98rem;line-height:1.4}
-.page-id-5 #mikin-tim .ma-after{margin-top:28px}
-@media(max-width:420px){.page-id-5 #mikin-tim .ma-cols{gap:14px}.page-id-5 #mikin-tim .ma-stat{padding:1rem}}
+.str-o-skoli #mikin-tim .ma-duo{align-items:center}
+.str-o-skoli #mikin-tim .ma-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.str-o-skoli #mikin-tim .ma-stat{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.25rem 1.3rem;background:var(--mist);border-top-width:6px}
+.str-o-skoli #mikin-tim .ma-stat span{font-size:.98rem;line-height:1.4}
+.str-o-skoli #mikin-tim .ma-after{margin-top:28px}
+@media(max-width:420px){.str-o-skoli #mikin-tim .ma-cols{gap:14px}.str-o-skoli #mikin-tim .ma-stat{padding:1rem}}
 
 /* Duže liste: "prikaži još", vodoravni niz kartica, pomeranje unutar okvira */
 [data-more]>[hidden],[data-more]>tbody>[hidden]{display:none!important}
@@ -522,14 +525,11 @@ html[lang=en] .ma-event__date small{text-transform:none}
 @media(max-width:719px){.ma-slider{grid-auto-columns:84%}.ma-slider__bar{margin:0 0 1rem;justify-content:flex-start}.ma-slider__count{margin-right:auto}}
 
 /* Za roditelje: pismene provere se pomeraju unutar okvira sa zaglavljem na vrhu */
-.page-id-8 #provere [data-tab]{max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--navy);background:#fff;
+.str-za-roditelje #provere [data-tab]{max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain;border:2px solid var(--navy);background:#fff;
   background:linear-gradient(#fff 30%,#fff0) top/100% 40px no-repeat local,linear-gradient(#fff0,#fff 70%) bottom/100% 40px no-repeat local,radial-gradient(farthest-side at 50% 0,#1b2a4126,#0000) top/100% 12px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,#1b2a4126,#0000) bottom/100% 12px no-repeat scroll,#fff}
-.page-id-8 #provere [data-tab] .ma-table caption{caption-side:top;text-align:left;padding:.7rem .8rem .3rem}
-.page-id-8 #provere [data-tab] .ma-table th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -2px 0 var(--navy);border-bottom:0}
-.page-id-8 #provere [data-tab] .ma-table th,.page-id-8 #provere [data-tab] .ma-table td{padding-inline:.8rem}
-
-/* Za roditelje: dokumenti na telefonu u vodoravnom nizu */
-@media(max-width:719px){
-  .page-id-8 .ma-docs{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:40%;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:6px 14px 22px 4px;margin-inline:-4px}
-  .page-id-8 .ma-docs>.ma-doc{scroll-snap-align:start}
-}
+.str-za-roditelje #provere [data-tab] .ma-table caption{caption-side:top;text-align:left;padding:.7rem .8rem .3rem}
+.str-za-roditelje #provere [data-tab] .ma-table th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -2px 0 var(--navy);border-bottom:0}
+.str-za-roditelje #provere [data-tab] .ma-table th,.str-za-roditelje #provere [data-tab] .ma-table td{padding-inline:.8rem}
+.str-za-roditelje #provere [data-tab]>p{margin:0;padding:.4rem .8rem}
+.str-za-roditelje #provere [data-tab]>.ma-table__more{margin:.4rem .8rem .9rem}
+@media(max-width:719px){.ma-docrow .ma-todo{white-space:normal}}

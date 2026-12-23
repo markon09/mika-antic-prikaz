@@ -12,6 +12,10 @@
 	/* Jezik: na engleskim stranama poruke iz skripte idu na engleskom */
 	const EN = /^en\b/.test( document.documentElement.lang );
 	const D = {
+		'Prethodni mesec': 'Previous month', 'Sledeći mesec': 'Next month', Danas: 'Today', 'Cela godina': 'Whole year', 'Prikaži': 'Show', 'Bez datuma': 'No date', 'Izaberite datum': 'Choose a date',
+		', danas': ', today', ' i ': ' and ', ' Datum je podložan promeni.': ' This date may change.', ' · prošlo': ' · past', 'Danas je ': 'Today is ', 'Sledeće: ': 'Next: ', 'U toku: ': 'Now: ',
+		danas: 'today', sutra: 'tomorrow', 'za ': 'in ', 'do ': 'until ', 'Prikaži u kalendaru: ': 'Show in calendar: ', dan: 'day', 'nastavni dan': 'teaching day',
+		'Sakrijte održane provere': 'Hide past tests', 'Prikažite održane provere': 'Show past tests', 'U ovom rasporedu nema više predstojećih provera.': 'There are no more upcoming tests in this schedule.',
 		Prethodna: 'Previous', 'Sledeća': 'Next', Zatvorite: 'Close', 'Uvećana fotografija': 'Enlarged photo',
 		'Pustite video': 'Play video', 'Pauzirajte video': 'Pause video',
 		'Pogledajte podsetnik': 'See the checklist', Dalje: 'Next',
@@ -31,6 +35,191 @@
 		'Slanje nije uspelo. Proverite vezu i pokušajte ponovo ili nas pozovite.': 'Sending failed. Please check your connection and try again, or give us a call.',
 	};
 	const T = ( s ) => ( EN && D[ s ] ) || s;
+
+	/* Datumi kao „GGGG-MM-DD“, uvek po beogradskom vremenu */
+	const MONTHS = EN ? [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ] : [ 'januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar' ];
+	const DAYS = EN ? [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ] : [ 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota', 'nedelja' ];
+	const today = () => new Intl.DateTimeFormat( 'en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' } ).format( new Date() );
+	const utc = ( iso ) => Date.UTC( +iso.slice( 0, 4 ), +iso.slice( 5, 7 ) - 1, +iso.slice( 8, 10 ) );
+	const weekday = ( iso ) => ( new Date( utc( iso ) ).getUTCDay() + 6 ) % 7;
+	const dayDiff = ( a, b ) => Math.round( ( utc( b ) - utc( a ) ) / 864e5 );
+	const longDate = ( iso ) => DAYS[ weekday( iso ) ] + ', ' + +iso.slice( 8 ) + ( EN ? ' ' : '. ' ) + MONTHS[ +iso.slice( 5, 7 ) - 1 ];
+	const addMonth = ( ym, n ) => new Date( Date.UTC( +ym.slice( 0, 4 ), +ym.slice( 5, 7 ) - 1 + n, 1 ) ).toISOString().slice( 0, 7 );
+	const monthName = ( ym ) => MONTHS[ +ym.slice( 5, 7 ) - 1 ].replace( /^./, ( c ) => c.toUpperCase() ) + ' ' + ym.slice( 0, 4 ) + ( EN ? '' : '.' );
+	const attrs = ( n, map ) => {
+		Object.entries( map ).forEach( ( [ k, v ] ) => v !== null && v !== false && n.setAttribute( k, v ) );
+		return n;
+	};
+	const count = ( n, one, few, many ) => EN ? n + ' ' + T( one ) + ( n === 1 ? '' : 's' ) : n + ' ' + ( n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? few : many );
+	/* Mreža jednog meseca; cell( iso ) vraća sadržaj polja */
+	const monthTable = ( ym, cell ) => {
+		const head = el( 'tr' );
+		DAYS.forEach( ( d ) => head.append( attrs( el( 'th', { textContent: d[ 0 ].toUpperCase() } ), { scope: 'col', abbr: d } ) ) );
+		const body = el( 'tbody' );
+		const last = new Date( Date.UTC( +ym.slice( 0, 4 ), +ym.slice( 5, 7 ), 0 ) ).getUTCDate();
+		const lead = weekday( ym + '-01' );
+		for ( let i = 0; i < Math.ceil( ( lead + last ) / 7 ) * 7; i++ ) {
+			if ( i % 7 === 0 ) body.append( el( 'tr' ) );
+			const td = el( 'td' );
+			const day = i - lead + 1;
+			if ( day > 0 && day <= last ) td.append( cell( ym + '-' + String( day ).padStart( 2, '0' ) ) );
+			body.lastElementChild.append( td );
+		}
+		return el( 'table', { className: 'ma-month' }, el( 'caption', { className: 'ma-sr', textContent: monthName( ym ) } ), el( 'thead', {}, head ), body );
+	};
+	const arrow = ( label, text, fn ) => attrs( el( 'button', { type: 'button', className: 'ma-iconbtn', textContent: text, onclick: fn } ), { 'aria-label': label } );
+
+	/* Školski kalendar po mesecima */
+	$$( '[data-kal]' ).forEach( ( root ) => {
+		const { events, days, kinds } = JSON.parse( root.dataset.kal );
+		const yms = Object.keys( days );
+		const wide = matchMedia( '(min-width: 700px)' );
+		const now = today();
+		const inYear = now.slice( 0, 7 ) in days;
+		const on = ( iso ) => events.filter( ( e ) => e.r.some( ( [ a, b ] ) => iso >= a && iso <= b ) );
+		const end = ( e ) => e.r[ e.r.length - 1 ][ 1 ];
+		const year = $( '[data-kal-year]', root );
+		let at = 0;
+		let picked = '';
+
+		const title = el( 'h3', { className: 'ma-kal__title' } );
+		title.setAttribute( 'aria-live', 'polite' );
+		const prev = arrow( T( 'Prethodni mesec' ), '←', () => go( at - 1 ) );
+		const next = arrow( T( 'Sledeći mesec' ), '→', () => go( at + 1 ) );
+		const back = el( 'button', { type: 'button', className: 'ma-chip', textContent: T( 'Danas' ), disabled: ! inYear, onclick: () => go( yms.indexOf( now.slice( 0, 7 ) ), now ) } );
+		const mode = el( 'button', { type: 'button', className: 'ma-chip', textContent: T( 'Cela godina' ), onclick: () => {
+			const all = year.hidden;
+			year.hidden = ! all;
+			app.hidden = strip.hidden = all;
+			nav.classList.toggle( 'is-year', all );
+			mode.setAttribute( 'aria-pressed', String( all ) );
+		} } );
+		mode.setAttribute( 'aria-pressed', 'false' );
+		mode.style.setProperty( '--c', 'var(--yellow)' );
+		const nav = el( 'div', { className: 'ma-kal__bar' }, el( 'div', { className: 'ma-kal__nav' }, prev, title, next ), el( 'div', { className: 'ma-kal__tools' }, back, mode ) );
+		const app = el( 'div', { className: 'ma-kal__months' } );
+
+		const pick = ( iso, scroll ) => {
+			picked = iso;
+			const hit = on( iso );
+			$$( '[data-d]', app ).forEach( ( b ) => {
+				b.classList.toggle( 'is-picked', b.dataset.d === iso );
+				if ( b.tagName === 'BUTTON' ) b.setAttribute( 'aria-pressed', String( b.dataset.d === iso ) );
+			} );
+			$$( 'details', app ).forEach( ( d ) => ( d.open = d.dataset.ym === iso.slice( 0, 7 ) && hit.includes( events[ d.dataset.i ] ) ) );
+			const first = $( 'details[open]', app );
+			if ( first && scroll ) first.scrollIntoView( { block: 'nearest', behavior: calm ? 'auto' : 'smooth' } );
+		};
+		const month = ( ym ) => {
+			const cell = ( iso ) => {
+				const hit = on( iso );
+				const flags = el( 'span', { className: 'ma-month__flags' }, ...hit.map( ( e ) => el( 'i', { className: 'k-' + e.k } ) ) );
+				const n = el( hit.length ? 'button' : 'span', { className: 'ma-month__day' + ( weekday( iso ) > 4 ? ' is-weekend' : '' ) }, el( 'b', { textContent: +iso.slice( 8 ) } ), flags );
+				n.dataset.d = iso;
+				if ( iso === now ) attrs( n, { 'aria-current': 'date' } );
+				if ( hit.length ) {
+					const main = hit.find( ( e ) => e.k === 'praznik' ) || hit[ 0 ];
+					n.classList.add( 'has', 'k-' + main.k );
+					n.type = 'button';
+					n.onclick = () => pick( iso, true );
+					attrs( n, { 'aria-pressed': 'false', 'aria-label': longDate( iso ) + ( iso === now ? T( ', danas' ) : '' ) + ': ' + hit.map( ( e ) => e.t ).join( ', ' ) } );
+				}
+				return n;
+			};
+			const list = el( 'div', { className: 'ma-kal__list' } );
+			events.forEach( ( e, i ) => {
+				if ( ! e.r.some( ( [ a, b ] ) => a.slice( 0, 7 ) <= ym && b.slice( 0, 7 ) >= ym ) ) return;
+				const past = end( e ) < now;
+				const total = e.r.reduce( ( s, [ a, b ] ) => s + dayDiff( a, b ) + 1, 0 );
+				const when = e.r.map( ( [ a, b ] ) => ( a === b ? longDate( a ) : longDate( a ) + ' – ' + longDate( b ) ) ).join( T( ' i ' ) );
+				const text = el( 'p', { textContent: when.replace( /^./, ( c ) => c.toUpperCase() ) + ( total > 1 && e.r.length === 1 ? ' (' + count( total, 'dan', 'dana', 'dana' ) + ')' : '' ) + '. ' + ( e.p || '' ) + ( e.x ? T( ' Datum je podložan promeni.' ) : '' ) } );
+				const d = el( 'details', { className: 'k-' + e.k + ( past ? ' is-past' : '' ) }, el( 'summary', {}, el( 'span', {}, el( 'b', { textContent: e.t } ), el( 'small', {}, el( 'time', { textContent: e.d } ), ' ' + kinds[ e.k ] + ( past ? T( ' · prošlo' ) : '' ) ) ) ), text );
+				if ( e.u ) d.append( el( 'a', { className: 'ma-link', href: e.u, textContent: e.ut } ) );
+				d.dataset.i = i;
+				d.dataset.ym = ym;
+				list.append( d );
+			} );
+			const box = el( 'section', { className: 'ma-kal__month' }, el( 'header', {}, el( 'h4', { textContent: monthName( ym ) } ), el( 'small', { textContent: count( days[ ym ], 'nastavni dan', 'nastavna dana', 'nastavnih dana' ) } ) ), monthTable( ym, cell ), list );
+			box.setAttribute( 'aria-label', monthName( ym ) );
+			return box;
+		};
+		const go = ( n, iso ) => {
+			const show = wide.matches ? 2 : 1;
+			at = Math.max( 0, Math.min( n, yms.length - show ) );
+			const list = yms.slice( at, at + show );
+			app.replaceChildren( ...list.map( month ) );
+			title.textContent = list.map( ( ym, i ) => ( i && ! EN ? monthName( ym ).toLowerCase() : monthName( ym ) ) ).join( T( ' i ' ) );
+			prev.disabled = at === 0;
+			next.disabled = at === yms.length - show;
+			if ( iso ) pick( iso );
+		};
+
+		/* Prva sledeća stavka: odgovor na najčešće pitanje bez traženja */
+		const soon = events.filter( ( e ) => end( e ) >= now ).sort( ( a, b ) => a.r[ 0 ][ 0 ].localeCompare( b.r[ 0 ][ 0 ] ) )[ 0 ];
+		const strip = el( 'div', { className: 'ma-kal__next' } );
+		if ( soon && inYear ) {
+			const n = dayDiff( now, soon.r[ 0 ][ 0 ] );
+			const d = soon.r[ 0 ][ 0 ] > now ? soon.r[ 0 ][ 0 ] : now;
+			strip.append( el( 'span', {}, el( 'small', { textContent: T( 'Danas je ' ) + longDate( now ) } ), el( 'b', { textContent: ( n > 0 ? T( 'Sledeće: ' ) : T( 'U toku: ' ) ) + soon.t } ), el( 'span', { textContent: n === 0 ? T( 'danas' ) : n === 1 ? T( 'sutra' ) : n > 1 ? T( 'za ' ) + count( n, 'dan', 'dana', 'dana' ) + ', ' + longDate( d ) : T( 'do ' ) + longDate( end( soon ) ) } ) ), el( 'button', { type: 'button', className: 'ma-link ma-link--dark', textContent: T( 'Prikaži' ), onclick: () => go( yms.indexOf( d.slice( 0, 7 ) ), d ) } ) );
+			strip.lastElementChild.setAttribute( 'aria-label', T( 'Prikaži u kalendaru: ' ) + soon.t );
+		} else strip.hidden = true;
+
+		root.prepend( strip, nav, app );
+		year.hidden = true;
+		const start = inYear ? yms.indexOf( now.slice( 0, 7 ) ) : now < yms[ 0 ] ? 0 : yms.length - 1;
+		go( start );
+		wide.addEventListener( 'change', () => go( at, picked ) );
+	} );
+
+	/* Datum posete: samo budući radni dani */
+	const visitError = ( v ) => ( ! v || ( /^\d{4}-\d\d-\d\d$/.test( v ) && new Date( utc( v ) ).toISOString().slice( 0, 10 ) === v && v > today() && weekday( v ) < 5 ) ? '' : T( 'Izaberite radni dan posle današnjeg.' ) );
+	$$( 'input[data-datum]' ).forEach( ( input ) => {
+		const label = $( 'label', input.parentElement );
+		const first = today().slice( 0, 7 );
+		let ym = first;
+		const btn = attrs( el( 'button', { type: 'button', className: 'ma-input ma-date__btn', id: input.id + '-b' } ), { 'aria-expanded': 'false', 'aria-describedby': input.getAttribute( 'aria-describedby' ) } );
+		const clear = el( 'button', { type: 'button', className: 'ma-date__clear', textContent: T( 'Bez datuma' ), onclick: () => set( '' ) } );
+		const title = attrs( el( 'b' ), { 'aria-live': 'polite' } );
+		const prev = arrow( T( 'Prethodni mesec' ), '←', () => draw( addMonth( ym, -1 ) ) );
+		const next = arrow( T( 'Sledeći mesec' ), '→', () => draw( addMonth( ym, 1 ) ) );
+		const grid = el( 'div' );
+		const panel = el( 'div', { className: 'ma-date__panel', hidden: true }, el( 'div', { className: 'ma-kal__nav' }, prev, title, next ), grid, clear );
+		const show = ( open ) => {
+			panel.hidden = ! open;
+			btn.setAttribute( 'aria-expanded', String( open ) );
+			if ( open ) draw( ( input.value || first ).slice( 0, 7 ) );
+		};
+		const text = () => {
+			btn.textContent = input.value && ! visitError( input.value ) ? longDate( input.value ) + ' ' + input.value.slice( 0, 4 ) + ( EN ? '' : '.' ) : T( 'Izaberite datum' );
+			btn.setAttribute( 'aria-label', label.firstChild.textContent + ': ' + btn.textContent );
+			btn.classList.toggle( 'is-empty', ! input.value );
+			clear.hidden = ! input.value;
+		};
+		const set = ( v ) => {
+			input.value = v;
+			text();
+			show( false );
+			btn.focus();
+			input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+		};
+		const draw = ( to ) => {
+			ym = to < first ? first : to;
+			title.textContent = monthName( ym );
+			prev.disabled = ym === first;
+			grid.replaceChildren( monthTable( ym, ( iso ) => attrs( el( 'button', { type: 'button', className: 'ma-month__day', disabled: Boolean( visitError( iso ) ), onclick: () => set( iso ) }, el( 'b', { textContent: +iso.slice( 8 ) } ) ), { 'aria-label': longDate( iso ), 'aria-pressed': String( iso === input.value ), 'aria-current': iso === today() ? 'date' : null } ) ) );
+		};
+		btn.addEventListener( 'click', () => show( panel.hidden ) );
+		panel.addEventListener( 'keydown', ( e ) => {
+			if ( e.key === 'Escape' ) {
+				show( false );
+				btn.focus();
+			}
+		} );
+		input.type = 'hidden';
+		label.htmlFor = btn.id;
+		input.after( btn, panel );
+		text();
+	} );
 
 	/* Animacije pri ulasku u ekran */
 	const io = new IntersectionObserver( ( list ) => list.forEach( ( e ) => {
@@ -161,7 +350,10 @@
 		row.setAttribute( 'role', 'group' );
 		row.setAttribute( 'aria-label', root.dataset.tabs );
 		const btns = tabs.map( ( t, i ) => {
-			const b = el( 'button', { type: 'button', className: 'ma-chip', textContent: t.dataset.tab, onclick: () => pick( i ) } );
+			const b = el( 'button', { type: 'button', className: 'ma-chip', textContent: t.dataset.tab, onclick: () => {
+				pick( i );
+				if ( 'grades' in root.dataset ) document.dispatchEvent( new CustomEvent( 'mika:razred', { detail: i + 1 } ) );
+			} } );
 			if ( root.dataset.tabs === 'Razred' ) b.setAttribute( 'aria-label', t.dataset.tab + ' razred' );
 			if ( root.dataset.tabs === 'Grade' ) b.setAttribute( 'aria-label', 'Grade ' + t.dataset.tab );
 			return b;
@@ -172,6 +364,56 @@
 		} );
 		row.append( ...btns );
 		root.prepend( row );
+		pick( 0 );
+		root.addEventListener( 'mika:tab', ( e ) => pick( e.detail ) );
+	} );
+
+	/* Pismene provere: prvo one koje tek dolaze */
+	$$( '.ma-table--provere' ).forEach( ( table ) => {
+		const now = today();
+		const past = $$( 'tbody tr', table ).filter( ( r ) => r.cells[ 0 ].textContent.split( '.' ).slice( 0, 3 ).reverse().join( '-' ) < now );
+		if ( ! past.length ) return;
+		const rest = table.tBodies[ 0 ].rows.length - past.length;
+		const show = ( on ) => {
+			past.forEach( ( r ) => ( r.hidden = ! on ) );
+			table.tHead.hidden = ! on && ! rest;
+			btn.setAttribute( 'aria-expanded', String( on ) );
+			btn.textContent = on ? T( 'Sakrijte održane provere' ) : T( 'Prikažite održane provere' ) + ' (' + past.length + ')';
+		};
+		past.forEach( ( r ) => r.classList.add( 'is-past' ) );
+		const btn = el( 'button', { type: 'button', className: 'ma-link ma-table__more', onclick: () => show( btn.getAttribute( 'aria-expanded' ) !== 'true' ) } );
+		if ( ! rest ) table.after( el( 'p', { textContent: T( 'U ovom rasporedu nema više predstojećih provera.' ) } ), btn );
+		else table.after( btn );
+		show( false );
+	} );
+
+	/* Izbor razreda za celu stranu Za roditelje */
+	$$( '[data-razredi]' ).forEach( ( root ) => {
+		const all = $( '.ma-razred__all', root );
+		const pick = ( g ) => {
+			const cycle = g ? ( g < 5 ? 1 : 2 ) : 0;
+			$$( '.ma-chip', root ).forEach( ( b ) => b.setAttribute( 'aria-pressed', String( +b.dataset.razred === g ) ) );
+			all.hidden = ! g;
+			$$( '.ma-doc--files' ).forEach( ( c ) => {
+				const items = $$( '[data-cycle]', c );
+				items.forEach( ( li ) => ( li.hidden = Boolean( cycle && +li.dataset.cycle && +li.dataset.cycle !== cycle ) ) );
+				c.classList.toggle( 'is-one', items.filter( ( li ) => ! li.hidden ).length === 1 );
+			} );
+			$$( '.ma-table--termini tbody tr' ).forEach( ( r ) => r.classList.toggle( 'is-mine', Boolean( g ) && r.dataset.razred === String( g ) ) );
+			$$( '.ma-table--termini' ).forEach( ( t ) => $( '.is-mine[hidden]', t ) && $( '.ma-more', t.nextElementSibling )?.click() );
+			if ( g ) {
+				$$( '[data-grades]' ).forEach( ( t ) => t.dispatchEvent( new CustomEvent( 'mika:tab', { detail: g - 1 } ) ) );
+				$$( '[data-cycles]' ).forEach( ( t ) => t.dispatchEvent( new CustomEvent( 'mika:tab', { detail: cycle - 1 } ) ) );
+			}
+			$( '.ma-razred__msg', root ).textContent = g ? ( EN ? 'Showing Grade ' + g + ': documents, tests and meeting times.' : 'Prikazano za ' + g + '. razred: dokumenti, pismene provere i termini saradnje.' ) : '';
+		};
+		root.addEventListener( 'click', ( e ) => {
+			const b = e.target.closest( '[data-razred]' );
+			if ( ! b ) return;
+			pick( +b.dataset.razred );
+			if ( b === all ) $( '[data-razred]', root ).focus();
+		} );
+		document.addEventListener( 'mika:razred', ( e ) => pick( e.detail ) );
 		pick( 0 );
 	} );
 
@@ -320,11 +562,10 @@
 		cookie.addEventListener( 'click', ( e ) => {
 			const b = e.target.closest( '[data-c]' );
 			if ( ! b ) return;
-			if ( b.dataset.c !== 'prefs' ) save( b.dataset.c );
-			else if ( prefs.hidden ) {
-				prefs.hidden = false;
-				b.textContent = T( 'Sačuvajte izbor' );
-			} else save( box.checked ? 'yes' : 'no' );
+			if ( b.dataset.c === 'prefs' ) {
+				prefs.hidden = ! prefs.hidden;
+				b.setAttribute( 'aria-expanded', String( ! prefs.hidden ) );
+			} else save( b.dataset.c === 'save' ? ( box.checked ? 'yes' : 'no' ) : b.dataset.c );
 		} );
 		$$( '[data-cookie-open]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
 			e.preventDefault();
@@ -343,7 +584,7 @@
 			const digits = v.replace( /\D/g, '' ).length;
 			return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test( v.trim() ) || ( /^[+\d\s()/.-]+$/.test( v ) && digits >= 8 && digits <= 15 ) ? '' : T( 'Upišite broj telefona ili ispravnu adresu e-pošte.' );
 		},
-		datum: ( v ) => ( v && [ 0, 6 ].includes( new Date( v + 'T12:00' ).getDay() ) ? T( 'Izaberite radni dan posle današnjeg.' ) : '' ),
+		datum: visitError,
 		interes: ( v ) => ( v ? '' : T( 'Izaberite razred.' ) ),
 		vrsta: ( v ) => ( v ? '' : T( 'Izaberite vrstu posete.' ) ),
 		deo_dana: ( v, b ) => ( v || b !== 'poseta' ? '' : T( 'Izaberite deo dana.' ) ),
@@ -381,7 +622,7 @@
 		};
 		const focusFirst = () => {
 			const f = $( '[aria-invalid=true]:not(:disabled)', form );
-			if ( f ) f.focus();
+			if ( f ) ( f.type === 'hidden' ? f.nextElementSibling : f ).focus();
 		};
 		const sync = () => {
 			if ( branch ) hidden.value = branch.value;
