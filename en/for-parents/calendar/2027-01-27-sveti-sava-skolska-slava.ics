@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mika Antic//Skolski kalendar//SR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-27-sveti-sava-skolska-slava-0-en@mika-antic
+DTSTAMP:20260901T000000Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:Saint Sava's Day\, the school's patron saint – Mika Antić
+DESCRIPTION:The school is open\, but there are no lessons.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

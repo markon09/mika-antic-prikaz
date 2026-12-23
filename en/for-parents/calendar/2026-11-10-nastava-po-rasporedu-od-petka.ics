@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mika Antic//Skolski kalendar//SR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-11-10-nastava-po-rasporedu-od-petka-0-en@mika-antic
+DTSTAMP:20260901T000000Z
+DTSTART;VALUE=DATE:20261110
+DTEND;VALUE=DATE:20261111
+SUMMARY:Lessons follow Friday's timetable – Mika Antić
+DESCRIPTION:On Tuesday\, lessons follow Friday's timetable.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
