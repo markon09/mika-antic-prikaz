@@ -88,8 +88,8 @@
   --s-0:0; --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px;
   --s-7:40px; --s-8:48px; --s-9:64px; --s-10:80px; --s-11:96px; --s-12:120px;
   --section-y: clamp(64px, 6vw + 40px, 120px);
-  --gutter: clamp(20px, 3.5vw, 60px);
-  --frame: min(1440px, 92vw);   /* okvir sadržaja, kao u mockupu */
+  --gutter: clamp(14px, 1.5vw, 28px);
+  --frame: 100%;   /* sadržaj ide od ivice do ivice (28.12.2026) */
   --grid-gap: clamp(16px, 2.5vw, 32px);
 
   /* ---------- Oblik ---------- */
@@ -119,12 +119,12 @@
   /* ---------- Raspored ---------- */
   --bp-sm: 390px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1440px;
   --tap: 44px;
-  --header-h: 86px; --header-h-sm: 68px;
+  --header-h: 108px; --header-h-sm: 80px;
 }
 
 /* ---------- Osnova ---------- */
 *,*::before,*::after{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:110px;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 24px);-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text);background:var(--paper);overflow-x:clip;font-kerning:normal}
 img,video,svg{display:block;max-width:100%}
 h1,h2,h3,h4{font-family:var(--font-heading);font-weight:500;color:var(--navy);line-height:var(--lh-tight);margin:0 0 .5em;text-wrap:balance}

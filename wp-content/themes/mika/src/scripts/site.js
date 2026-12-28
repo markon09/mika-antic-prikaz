@@ -11,6 +11,11 @@
 
 	/* Jezik: na engleskim stranama poruke iz skripte idu na engleskom */
 	const EN = /^en\b/.test( document.documentElement.lang );
+	/* Ćirilična verzija: poruke iz skripte se preslovljavaju kao i strana (Content/cyrillic.php) */
+	const AZ = Object.fromEntries( 'abvgdđežzijklmnoprstćufhcčš'.split( '' ).map( ( c, i ) => [ c, 'абвгдђежзијклмнопрстћуфхцчш'[ i ] ] ) );
+	const KEEP = /^(google|apple|outlook|pdf|stem)$/i;
+	const big = ( from, to ) => ( from[ 0 ] === from[ 0 ].toLowerCase() ? to : to.toUpperCase() );
+	const C = /Cyrl/.test( document.documentElement.lang ) ? ( text ) => String( text ).replace( /[a-zđžćčš]+/gi, ( w ) => ( KEEP.test( w ) ? w : w.replace( /nj|lj|dž/gi, ( d ) => big( d, { n: 'њ', l: 'љ', d: 'џ' }[ d[ 0 ].toLowerCase() ] ) ).replace( /[a-zđžćčš]/gi, ( c ) => big( c, AZ[ c.toLowerCase() ] || c ) ) ) ) : ( text ) => text;
 	const D = {
 		'Prethodni mesec': 'Previous month', 'Sledeći mesec': 'Next month', Danas: 'Today', 'Cela godina': 'Whole year', 'Prikaži': 'Show', 'Bez datuma': 'No date', 'Izaberite datum': 'Choose a date',
 		', danas': ', today', ' i ': ' and ', ' Datum je podložan promeni.': ' This date may change.', ' · prošlo': ' · past', 'Danas je ': 'Today is ', 'Sledeće: ': 'Next: ', 'U toku: ': 'Now: ',
@@ -30,17 +35,18 @@
 		'Izaberite radni dan posle današnjeg.': 'Please choose a weekday after today.',
 		'Izaberite razred.': 'Please choose a grade.', 'Izaberite vrstu posete.': 'Please choose the type of visit.',
 		'Izaberite deo dana.': 'Please choose a time of day.', 'Upišite poruku.': 'Please write a message.',
-		'Izaberite poziciju.': 'Please choose a position.',
+		'Upišite ispravan broj telefona.': 'Please enter a valid phone number.', 'Upišite ispravnu adresu e-pošte.': 'Please enter a valid email address.',
+		'Priložite radnu biografiju.': 'Please attach your CV.', 'Priložite PDF ili Word dokument.': 'Please attach a PDF or Word document.', 'Fajl može da ima najviše 5 MB.': 'The file can be up to 5 MB.', 'Pošaljite prijavu': 'Send application',
 		'Potrebna je Vaša saglasnost da bismo Vam odgovorili.': 'We need your consent in order to reply to you.',
 		'Zakažite posetu': 'Book a visit', 'Pošaljite poruku': 'Send message',
 		'Slanje nije uspelo. Pokušajte ponovo.': 'Sending failed. Please try again.',
 		'Slanje nije uspelo. Proverite vezu i pokušajte ponovo ili nas pozovite.': 'Sending failed. Please check your connection and try again, or give us a call.',
 	};
-	const T = ( s ) => ( EN && D[ s ] ) || s;
+	const T = ( s ) => ( EN && D[ s ] ) || C( s );
 
 	/* Datumi kao „GGGG-MM-DD“, uvek po beogradskom vremenu */
-	const MONTHS = EN ? [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ] : [ 'januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar' ];
-	const DAYS = EN ? [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ] : [ 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota', 'nedelja' ];
+	const MONTHS = EN ? [ 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ] : [ 'januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar' ].map( C );
+	const DAYS = EN ? [ 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ] : [ 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota', 'nedelja' ].map( C );
 	const today = () => new Intl.DateTimeFormat( 'en-CA', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit' } ).format( new Date() );
 	const utc = ( iso ) => Date.UTC( +iso.slice( 0, 4 ), +iso.slice( 5, 7 ) - 1, +iso.slice( 8, 10 ) );
 	const weekday = ( iso ) => ( new Date( utc( iso ) ).getUTCDay() + 6 ) % 7;
@@ -52,7 +58,7 @@
 		Object.entries( map ).forEach( ( [ k, v ] ) => v !== null && v !== false && n.setAttribute( k, v ) );
 		return n;
 	};
-	const count = ( n, one, few, many ) => EN ? n + ' ' + T( one ) + ( n === 1 ? '' : 's' ) : n + ' ' + ( n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? few : many );
+	const count = ( n, one, few, many ) => EN ? n + ' ' + T( one ) + ( n === 1 ? '' : 's' ) : n + ' ' + C( n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? few : many );
 	/* Mreža jednog meseca; cell( iso ) vraća sadržaj polja */
 	const monthTable = ( ym, cell ) => {
 		const head = el( 'tr' );
@@ -75,7 +81,7 @@
 	const addBox = ( e, base ) => {
 		const plus = ( iso ) => new Date( utc( iso ) + 864e5 ).toISOString().slice( 0, 10 );
 		const note = ( ( e.p || '' ) + ( e.x ? T( ' Datum je podložan promeni.' ) : '' ) ).trim();
-		const name = e.t + ' – Mika Antić';
+		const name = e.t + C( ' – Miroslav Mika Antić' );
 		const link = ( text, href, out ) => {
 			const a = el( 'a', { href, textContent: text } );
 			return out ? attrs( a, { target: '_blank', rel: 'noopener' } ) : a;
@@ -325,9 +331,9 @@
 			const arrow = ( dir, name, label ) => attrs( el( 'button', {
 				type: 'button', className: 'ma-iconbtn ' + name, textContent: dir < 0 ? '←' : '→', onclick: () => move( dir ),
 			} ), { 'aria-label': label } );
-			bar.append( arrow( -1, 'ma-bio-prev', EN ? 'Previous biography' : 'Prethodna biografija' ),
+			bar.append( arrow( -1, 'ma-bio-prev', EN ? 'Previous biography' : C( 'Prethodna biografija' ) ),
 				el( 'span', { textContent: ( i + 1 ) + ' / ' + bios.length } ),
-				arrow( 1, 'ma-bio-next', EN ? 'Next biography' : 'Sledeća biografija' ) );
+				arrow( 1, 'ma-bio-next', EN ? 'Next biography' : C( 'Sledeća biografija' ) ) );
 			dialog.addEventListener( 'keydown', ( e ) => {
 				if ( e.altKey || e.ctrlKey || e.metaKey || ! [ 'ArrowLeft', 'ArrowRight' ].includes( e.key ) ) return;
 				e.preventDefault();
@@ -394,11 +400,11 @@
 	}
 
 	/* Sekcije po razredu i jeziku */
-	const plural = ( n ) => EN ? ( n === 1 ? 'club' : 'clubs' ) : ( n % 10 === 1 && n % 100 !== 11 ? 'sekcija' : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? 'sekcije' : 'sekcija' );
+	const plural = ( n ) => EN ? ( n === 1 ? 'club' : 'clubs' ) : C( n % 10 === 1 && n % 100 !== 11 ? 'sekcija' : n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? 'sekcije' : 'sekcija' );
 	$$( '[data-clubs]' ).forEach( ( root ) => {
 		const pick = { grade: '', lang: '' };
 		const reset = el( 'button', { type: 'button', className: 'ma-club-reset', hidden: true,
-			textContent: EN ? 'Clear filters' : 'Poništi filtere' } );
+			textContent: EN ? 'Clear filters' : C( 'Poništi filtere' ) } );
 		$( '[data-count]', root ).before( reset );
 		const run = () => {
 			let n = 0;
@@ -429,6 +435,13 @@
 		}
 	} );
 
+	/* Kartica sekcije se okreće na klik i vraća na ponovni klik */
+	$$( '.ma-club__btn' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+		const on = b.getAttribute( 'aria-expanded' ) !== 'true';
+		b.setAttribute( 'aria-expanded', String( on ) );
+		b.parentElement.classList.toggle( 'is-back', on );
+	} ) );
+
 	/* Izbor ciklusa ili razreda */
 	$$( '[data-tabs]' ).forEach( ( root ) => {
 		const tabs = $$( ':scope > [data-tab]', root );
@@ -450,6 +463,36 @@
 		root.prepend( row );
 		pick( 0 );
 		root.addEventListener( 'mika:tab', ( e ) => pick( e.detail ) );
+	} );
+
+	// Detalji dana ostaju čitljivi i bez skripte.
+	$$( '.ma-day' ).forEach( ( day ) => {
+		const rows = $$( 'li', day );
+		const info = el( 'div', { className: 'ma-moment' } );
+		info.setAttribute( 'aria-live', 'polite' );
+		const group = day.closest( '.ma-duo' );
+		if ( ! group || ! rows.length ) return;
+		group.lastElementChild.append( info );
+		const buttons = rows.map( ( li, i ) => {
+			const title = $( 'b', li );
+			const button = el( 'button', { type: 'button', textContent: title.textContent, onclick: () => pick( i ) } );
+			title.replaceWith( button );
+			return button;
+		} );
+		function pick( i ) {
+			buttons.forEach( ( b, k ) => b.setAttribute( 'aria-pressed', String( i === k ) ) );
+			const title = el( 'h3', { textContent: $( 'time', rows[ i ] ).textContent + ' · ' + buttons[ i ].textContent } );
+			const note = el( 'p', { textContent: $( 'small', rows[ i ] ).textContent } );
+			const next = el( 'button', { type: 'button', className: 'ma-link', textContent: i + 1 === rows.length ? ( EN ? 'Start again' : C( 'Početak dana' ) ) : ( EN ? 'Next activity' : C( 'Sledeća aktivnost' ) ), onclick: () => {
+				pick( ( i + 1 ) % rows.length );
+				$( 'button', info ).focus( { preventScroll: true } );
+			} } );
+			info.replaceChildren( title, note, next );
+		}
+		const sync = () => { info.hidden = day.closest( '[data-tab]' ).hidden; };
+		new MutationObserver( sync ).observe( day.closest( '[data-tab]' ), { attributes: true, attributeFilter: [ 'hidden' ] } );
+		sync();
+		pick( 0 );
 	} );
 
 	/* Pismene provere: prvo one koje tek dolaze */
@@ -497,7 +540,7 @@
 			} );
 			if ( cycle && syncMeetings ) $$( '[data-cycles]' ).forEach( ( t ) => t.dispatchEvent( new CustomEvent( 'mika:tab', { detail: cycle - 1 } ) ) );
 			const span = cycle === 1 ? '1–4.' : '5–8.';
-			$( '.ma-razred__msg', root ).textContent = cycle ? ( EN ? 'Showing Grades ' + span.slice( 0, 3 ) + ': documents, tests and meeting times.' : 'Prikazano za ' + span + ' razred: dokumenti, pismene provere i termini saradnje.' ) : '';
+			$( '.ma-razred__msg', root ).textContent = cycle ? ( EN ? 'Showing documents for Grades ' + span.slice( 0, 3 ) + '.' : C( 'Prikazani su dokumenti za ' + span + ' razred.' ) ) : '';
 		};
 		root.addEventListener( 'click', ( e ) => {
 			const b = e.target.closest( '[data-ciklus]' );
@@ -555,7 +598,24 @@
 	/* Padajuća lista u kojoj može i da se kuca. Izvor i vrednost ostaju u <select>. */
 	const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'dj', е: 'e', ж: 'z', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'c', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'c', џ: 'dz', ш: 's' };
 	const plain = ( s ) => s.toLowerCase().replace( /[а-џ]/g, ( c ) => CYR[ c ] || c ).replace( /đ/g, 'dj' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
-	const matches = ( text, query ) => plain( query ).split( /\s+/ ).every( ( w ) => plain( text ).includes( w ) );
+	// Nominativ za pretragu i izbor, bez menjanja zvaničnog opisa uloge.
+	const subjects = new Map( [
+		[ 'srpskog', 'Srpski jezik i književnost' ], [ 'engleskog', 'Engleski jezik' ],
+		[ 'nemackog', 'Nemački jezik' ], [ 'ruskog', 'Ruski jezik' ],
+		[ 'istorije', 'Istorija' ], [ 'fizike', 'Fizika' ], [ 'hemije', 'Hemija' ],
+		[ 'matematike', 'Matematika' ], [ 'geografije', 'Geografija' ],
+		[ 'biologije', 'Biologija' ], [ 'informatike', 'Informatika' ],
+		[ 'fizickog', 'Fizičko vaspitanje' ], [ 'muzickog', 'Muzička kultura' ],
+		[ 'likovnog', 'Likovna kultura' ], [ 'uciteljica', 'Razredna nastava' ],
+	] );
+	const subject = ( role ) => {
+		const key = plain( role ).split( /\s+/ ).find( ( word ) => subjects.has( word ) );
+		return key ? C( subjects.get( key ) ) : role;
+	};
+	const matches = ( text, query ) => {
+		const words = plain( text + ' ' + subject( text ) );
+		return plain( query ).split( /\s+/ ).every( ( w ) => words.includes( w ) );
+	};
 	const combo = ( sel ) => {
 		sel.value = '';
 		const id = sel.id + '-k';
@@ -667,7 +727,7 @@
 			status.textContent = n === cards.length ? '' : n ? ( EN ? n + ( n === 1 ? ' person' : ' people' ) : count( n, 'osoba', 'osobe', 'osoba' ) ) : T( 'Nema rezultata' );
 		};
 		const text = ( c ) => $( 'h3', c ).textContent + ' ' + $( '.ma-teacher__role', c ).textContent;
-		sel.addEventListener( 'change', () => run( ( c ) => ! sel.value || $( 'h3', c ).textContent === sel.value ) );
+		sel.addEventListener( 'change', () => run( ( c ) => ! sel.value || $( 'h3', c ).textContent === sel.selectedOptions[ 0 ].textContent.split( ' – ' )[ 0 ] ) );
 		sel.addEventListener( 'mika:query', ( e ) => run( ( c ) => matches( text( c ), e.detail ) ) );
 	} );
 
@@ -850,7 +910,9 @@
 		vrsta: ( v ) => ( v ? '' : T( 'Izaberite vrstu posete.' ) ),
 		deo_dana: ( v, b ) => ( v || b !== 'poseta' ? '' : T( 'Izaberite deo dana.' ) ),
 		poruka: ( v, b ) => ( b === 'opste' && v.trim().length < 3 ? T( 'Upišite poruku.' ) : '' ),
-		pozicija: ( v ) => ( v ? '' : T( 'Izaberite poziciju.' ) ),
+		telefon: ( v ) => ( /^[+\d\s()/.-]+$/.test( v.trim() ) && /^\d{8,15}$/.test( v.replace( /\D/g, '' ) ) ? '' : T( 'Upišite ispravan broj telefona.' ) ),
+		eposta: ( v ) => ( /^\S+@\S+\.\S+$/.test( v.trim() ) ? '' : T( 'Upišite ispravnu adresu e-pošte.' ) ),
+		cv: ( v, b, f ) => ( ! f?.size ? T( 'Priložite radnu biografiju.' ) : ! /\.(pdf|docx?)$/i.test( f.name ) ? T( 'Priložite PDF ili Word dokument.' ) : f.size > 5 * 1024 * 1024 ? T( 'Fajl može da ima najviše 5 MB.' ) : '' ),
 		saglasnost: ( v ) => ( v ? '' : T( 'Potrebna je Vaša saglasnost da bismo Vam odgovorili.' ) ),
 	};
 	$$( 'form[data-lead]' ).forEach( ( form ) => {
@@ -862,12 +924,12 @@
 		const steps = $$( '[data-wstep]', form );
 		const review = el( 'dl', { className: 'ma-review' } );
 		if ( steps.length ) {
-			const title = EN ? 'Review' : 'Pregled';
+			const title = EN ? 'Review' : C( 'Pregled' );
 			const badge = attrs( el( 'span', { className: 'ma-badge', textContent: '4. ' + title } ), { 'data-badge': '' } );
 			$( '.ma-wsteps', form ).append( el( 'li', {}, badge ) );
 			const last = el( 'div', {}, el( 'h4', { className: 'ma-h4', tabIndex: -1,
-				textContent: EN ? 'Review your visit request' : 'Proverite zahtev za posetu' } ), review,
-				el( 'p', { className: 't-meta', textContent: EN ? 'The school will confirm the exact time.' : 'Tačan termin potvrđuje škola.' } ) );
+				textContent: EN ? 'Review your visit request' : C( 'Proverite zahtev za posetu' ) } ), review,
+				el( 'p', { className: 't-meta', textContent: EN ? 'The school will confirm the exact time.' : C( 'Tačan termin potvrđuje škola.' ) } ) );
 			steps.at( -1 ).after( last );
 			steps.push( last );
 		}
@@ -876,12 +938,12 @@
 			const choice = ( name ) => $( 'input[name="' + name + '"]:checked + span', form )?.firstChild.textContent;
 			const date = data.get( 'datum' );
 			const rows = [
-				[ EN ? 'Visit type' : 'Vrsta posete', choice( 'vrsta' ) ],
-				[ EN ? 'Preferred date' : 'Željeni datum', date ? $( '.ma-date__btn', form ).textContent : ( EN ? 'By arrangement' : 'Po dogovoru' ) ],
-				[ EN ? 'Time of day' : 'Deo dana', choice( 'deo_dana' ) ],
-				[ EN ? 'Full name' : 'Ime i prezime', data.get( 'ime' ) ],
-				[ EN ? 'Phone or email' : 'Telefon ili e-pošta', data.get( 'kontakt' ) ],
-				[ EN ? 'Grade' : 'Razred', choice( 'interes' ) ],
+				[ EN ? 'Visit type' : C( 'Vrsta posete' ), choice( 'vrsta' ) ],
+				[ EN ? 'Preferred date' : C( 'Željeni datum' ), date ? $( '.ma-date__btn', form ).textContent : ( EN ? 'By arrangement' : C( 'Po dogovoru' ) ) ],
+				[ EN ? 'Time of day' : C( 'Deo dana' ), choice( 'deo_dana' ) ],
+				[ EN ? 'Full name' : C( 'Ime i prezime' ), data.get( 'ime' ) ],
+				[ EN ? 'Phone or email' : C( 'Telefon ili e-pošta' ), data.get( 'kontakt' ) ],
+				[ EN ? 'Grade' : C( 'Razred' ), choice( 'interes' ) ],
 			];
 			review.replaceChildren();
 			rows.forEach( ( [ label, value ] ) => review.append( el( 'dt', { textContent: label } ), el( 'dd', { textContent: value } ) ) );
@@ -901,7 +963,7 @@
 			const bad = Object.keys( rules ).filter( ( key ) => {
 				const f = $( '[name="' + key + '"]', scope );
 				if ( ! f || f.matches( ':disabled' ) ) return false;
-				const text = rules[ key ]( String( data.get( key ) || '' ), hidden.value );
+				const text = rules[ key ]( String( data.get( key ) || '' ), hidden.value, data.get( key ) );
 				setError( key, text );
 				return text;
 			} );
@@ -921,7 +983,7 @@
 			} );
 			const opt = $( 'label[for=f-poruka] .ma-field__opt', form );
 			if ( opt ) opt.hidden = b === 'opste';
-			$( '[data-label]', form ).textContent = b === 'poseta' ? T( 'Zakažite posetu' ) : T( 'Pošaljite poruku' );
+			$( '[data-label]', form ).textContent = T( { poseta: 'Zakažite posetu', posao: 'Pošaljite prijavu' }[ b ] || 'Pošaljite poruku' );
 		};
 		const go = ( n, focus = true ) => {
 			step = n;
@@ -960,6 +1022,11 @@
 		}
 		if ( want ) want.addEventListener( 'change', sync );
 		sync();
+		$$( '.ma-file input', form ).forEach( ( f ) => {
+			const name = $( '[data-file]', f.parentElement );
+			const none = name.textContent;
+			f.addEventListener( 'change', () => ( name.textContent = f.files[ 0 ]?.name || none ) );
+		} );
 		form.addEventListener( 'input', ( e ) => {
 			if ( ! started ) {
 				started = true;
@@ -969,6 +1036,7 @@
 		} );
 		form.addEventListener( 'submit', async ( e ) => {
 			e.preventDefault();
+			if ( form.hasAttribute( 'data-preview' ) ) return;
 			say( '' );
 			if ( steps.length && step < steps.length - 1 ) {
 				$( '[data-wnext]', form ).click();
@@ -985,15 +1053,15 @@
 				const r = await fetch( window.mika.lead, { method: 'POST', body: new FormData( form ) } );
 				const res = await r.json();
 				if ( res.ok ) {
-					const done = el( 'div', { className: 'ma-thanks', tabIndex: -1 }, el( 'span', { className: 'ma-flag' } ), el( 'p', { className: 'big', textContent: res.message } ) );
+					const done = el( 'div', { className: 'ma-thanks', tabIndex: -1 }, el( 'span', { className: 'ma-flag' } ), el( 'p', { className: 'big', textContent: C( res.message ) } ) );
 					done.setAttribute( 'role', 'status' );
-					track( 'generate_lead', { form_branch: hidden.value } );
+					track( hidden.value === 'posao' ? 'job_application' : 'generate_lead', { form_branch: hidden.value } );
 					form.replaceChildren( done );
 					done.focus();
 					return;
 				}
-				Object.entries( res.errors || {} ).forEach( ( [ k, v ] ) => setError( k, v ) );
-				say( res.message || T( 'Slanje nije uspelo. Pokušajte ponovo.' ) );
+				Object.entries( res.errors || {} ).forEach( ( [ k, v ] ) => setError( k, C( v ) ) );
+				say( C( res.message || '' ) || T( 'Slanje nije uspelo. Pokušajte ponovo.' ) );
 				const at = steps.findIndex( ( s ) => $( '[aria-invalid=true]', s ) );
 				if ( at >= 0 ) go( at, false );
 				focusFirst();
@@ -1007,7 +1075,7 @@
 	/* Mobilne prečice i koraci zakazivanja */
 	const phone = matchMedia( '(max-width:640px)' );
 	const up = el( 'button', { className: 'ma-to-top ma-iconbtn', type: 'button', textContent: '↑', hidden: true } );
-	up.setAttribute( 'aria-label', EN ? 'Back to top' : 'Povratak na vrh' );
+	up.setAttribute( 'aria-label', EN ? 'Back to top' : C( 'Povratak na vrh' ) );
 	up.onclick = () => {
 		$( '.ma-header a' )?.focus( { preventScroll: true } );
 		window.scrollTo( { top: 0, behavior: calm ? 'instant' : 'smooth' } );
@@ -1026,7 +1094,7 @@
 	addEventListener( 'resize', toggleUp );
 	toggleUp();
 
-	const labels = EN ? [ 'Visit', 'Date', 'Details', 'Review' ] : [ 'Poseta', 'Termin', 'Podaci', 'Pregled' ];
+	const labels = EN ? [ 'Visit', 'Date', 'Details', 'Review' ] : [ 'Poseta', 'Termin', 'Podaci', 'Pregled' ].map( C );
 	$$( '.ma-wsteps' ).forEach( ( list ) => {
 		$$( '[data-badge]', list ).forEach( ( b, i ) => {
 			b.replaceChildren( el( 'span', { textContent: b.textContent } ),
@@ -1046,8 +1114,8 @@
 			list.parentElement.append( btn );
 			return btn;
 		};
-		const prev = arrow( -1, EN ? 'Previous sections' : 'Prethodni odeljci' );
-		const next = arrow( 1, EN ? 'Next sections' : 'Sledeći odeljci' );
+		const prev = arrow( -1, EN ? 'Previous sections' : C( 'Prethodni odeljci' ) );
+		const next = arrow( 1, EN ? 'Next sections' : C( 'Sledeći odeljci' ) );
 		const edges = () => {
 			prev.hidden = list.scrollLeft <= 1;
 			next.hidden = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;

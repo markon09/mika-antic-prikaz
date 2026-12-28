@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mika Antic//Skolski kalendar//SR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-11-10-nastava-po-rasporedu-od-petka-0@mika-antic
+DTSTAMP:20260901T000000Z
+DTSTART;VALUE=DATE:20261110
+DTEND;VALUE=DATE:20261111
+SUMMARY:Настава по распореду од петка – Мир
+ ослав Мика Антић
+DESCRIPTION:У уторак се настава изводи по расп
+ ореду од петка.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
