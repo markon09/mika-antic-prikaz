@@ -465,6 +465,23 @@
 		root.addEventListener( 'mika:tab', ( e ) => pick( e.detail ) );
 	} );
 
+	// Instagram video: zvanični prikaz objave se učitava u karticu tek na klik. Bez skripte link otvara objavu.
+	$$( '[data-ig-video]' ).forEach( ( a ) => a.addEventListener( 'click', ( e ) => {
+		if ( e.ctrlKey || e.metaKey || e.shiftKey ) return;
+		e.preventDefault();
+		const frame = el( 'iframe', { className: 'ma-ig__frame', src: a.origin + a.pathname.replace( /\/?$/, '/' ) + 'embed/', title: EN ? 'Instagram video' : C( 'Instagram video objava' ), allowFullscreen: true, allow: 'autoplay; encrypted-media; fullscreen' } );
+		a.replaceWith( frame );
+		frame.focus( { preventScroll: true } );
+	} ) );
+	window.addEventListener( 'message', ( e ) => {
+		if ( e.origin !== 'https://www.instagram.com' ) return;
+		const frame = $$( '.ma-ig__frame' ).find( ( f ) => f.contentWindow === e.source );
+		let data;
+		try { data = typeof e.data === 'string' ? JSON.parse( e.data ) : e.data; } catch { return; }
+		const h = data?.type === 'MEASURE' && Number( data.details?.height );
+		if ( frame && h > 200 && h < 2000 ) frame.style.height = Math.ceil( h ) + 'px';
+	} );
+
 	// Detalji dana ostaju čitljivi i bez skripte.
 	$$( '.ma-day' ).forEach( ( day ) => {
 		const rows = $$( 'li', day );
